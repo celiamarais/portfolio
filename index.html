@@ -29,7 +29,7 @@
     .cm-tile p .cm-link{font:var(--text-caption)}
     .cm-tile-name{font:500 18px/1.4 var(--font-sans);margin:0;color:var(--ink)}
     @media (max-width:640px){.cm-grid{grid-template-columns:1fr;gap:48px}}
-  @media (max-width:640px){:root{--text-support:400 16px/1.55 var(--font-sans);--text-link:500 16px/1.55 var(--font-sans);--text-footer:400 13px/1.6 var(--font-sans)}.cm-tile-name{font-size:16px}.cm-support,.cm-link{font-size:16px;line-height:1.55}.cm-footer,.cm-footer a{font-size:13px}}</style>
+  @media (max-width:640px){:root{--text-support:400 16px/1.55 var(--font-sans);--text-link:500 16px/1.55 var(--font-sans);--text-footer:400 13px/1.6 var(--font-sans)}.cm-tile-name{font-size:16px}.cm-support,.cm-link{font-size:16px;line-height:1.55}.cm-footer,.cm-footer a{font-size:13px}}.cm-tile{position:relative}.cm-cover::after{content:"";position:absolute;inset:0;z-index:1}.cm-tile .cm-link{position:relative;z-index:2}.cm-tile:hover .cm-cover{transform:translateY(-3px)}</style>
 </helmet>
 
 <div onMouseMove="{{ spawnBurst }}" style="font-family:var(--font-sans);background:var(--paper);color:var(--ink);position:relative;min-height:100vh">
@@ -96,7 +96,7 @@
 
 const SLUG = {"Facebook Web Checkout": "facebook-checkout", "Processes and People": "processes-and-people", "Meta Hackathon": "test-tools", "Payment Failure Flow": "payment-failure", "Vision Work": "vision-work", "Ernesta Tools": "ernesta-tools", "Spring Mobile App": "spring-health-app", "Spring Moments": "moments", "Visual Design": "visual-design", "Ernesta Design System": "ernesta-design-system", "Ernesta Filters": "ernesta-filters"};
 const P = (n) => './projects/' + SLUG[n] + '.html';
-const RC = 'case study';
+const RC = '';
 const T = (name, page, img, alt, line, link, wide) => ({ name, href: P(page), img, alt, line, link: link === undefined ? RC : link, wide: !!wide });
 const GROUPS_RAW = [
   { label: 'Meta', pad: 112, tiles: [
@@ -113,7 +113,7 @@ const GROUPS_RAW = [
   ]},
   { label: 'Personal work', pad: 112, tiles: [
     T('Visual Design', 'Visual Design', 'assets/images/fig5-t-vd.png', 'Posters', 'Outside product work, I make posters, photographs and paintings.', ''),
-    T('Paintings', 'Visual Design', 'https://images.squarespace-cdn.com/content/v1/695ff5f7d08e7045d7752942/cf621db0-2931-47e7-8999-fa64343c2d8c/A+landscape+in+green+and+pink.jpg?format=1500w', 'A landscape in green and pink, watercolor painting', 'Watercolor, ink and gouache, mostly imaginary places.', 'See the work')
+    T('Paintings', 'Visual Design', 'https://images.squarespace-cdn.com/content/v1/695ff5f7d08e7045d7752942/cf621db0-2931-47e7-8999-fa64343c2d8c/A+landscape+in+green+and+pink.jpg?format=1500w', 'A landscape in green and pink, watercolor painting', 'Watercolor, ink and gouache, mostly imaginary places.', '')
   ]}
 ];
 
