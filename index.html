@@ -49,7 +49,7 @@
       <div class="cm-links">
         <a href="#" onClick="{{ copyEmail }}">{{ emailLabel }}</a>
         <a href="#">LinkedIn</a>
-        <a href="#">Resume</a>
+        <a href="assets/Celia_Marais_Resume.pdf" target="_blank" rel="noopener">Resume</a>
       </div>
     </nav>
 
@@ -78,7 +78,7 @@
       <div class="cm-links">
         <a href="#" onClick="{{ copyEmail }}">{{ emailLabel }}</a>
         <a href="#">LinkedIn</a>
-        <a href="#">Resume</a>
+        <a href="assets/Celia_Marais_Resume.pdf" target="_blank" rel="noopener">Resume</a>
       </div>
       <p class="cm-made" style="margin:24px 0 0;text-align:right;font:var(--text-meta);color:var(--ink-soft);opacity:.55">Made with Claude</p>
     </footer>
@@ -249,7 +249,7 @@ class Component extends DCLogic {
       groups: GROUPS_RAW.map((g) => ({
         label: g.label,
         style: 'padding-top:' + g.pad + 'px',
-        tiles: g.tiles.map((p) => ({ ...p, label: 'Open ' + p.name, hasLink: !!p.link, hasLink2: !!p.link2, hasPw: false, copyEmail: this.copyEmail, tstyle: p.wide ? 'grid-column:1/-1' : '' }))
+        tiles: g.tiles.map((p) => ({ ...p, label: 'Open ' + p.name, hasLink: !!p.link, hasLink2: !!p.link2, hasPw: p.name === 'Commerce Vision and Tools', copyEmail: this.copyEmail, tstyle: p.wide ? 'grid-column:1/-1' : '' }))
       }))
     };
   }
