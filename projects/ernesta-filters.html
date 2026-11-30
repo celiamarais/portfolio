@@ -53,11 +53,10 @@
         <sc-for list="{{ fm.screens }}" as="s" hint-placeholder-count="8"><img src="{{ s.src }}" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;transition:opacity .45s ease;{{ s.style }}"></sc-for>
       </div>
     </div>
-    <figcaption style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font:var(--text-caption);color:var(--ink-soft)">
-      <span>Filters prototype, desktop and mobile: {{ caption }}</span>
+    <figcaption style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px;font:var(--text-caption);color:var(--ink-soft)">
       <span style="display:flex;gap:14px">
-        <button type="button" onClick="{{ toggle }}" style="all:unset;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--ink);font-weight:500">{{ toggleLabel }}</button>
-        <button type="button" onClick="{{ replay }}" style="all:unset;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--ink);font-weight:500">Replay</button>
+        <button type="button" onClick="{{ toggle }}" style="all:unset;cursor:pointer;color:var(--ink-soft);border-bottom:1px solid var(--ink-soft);font-weight:500">{{ toggleLabel }}</button>
+        <button type="button" onClick="{{ replay }}" style="all:unset;cursor:pointer;color:var(--ink-soft);border-bottom:1px solid var(--ink-soft);font-weight:500">Replay</button>
       </span>
     </figcaption>
   </figure>
@@ -67,8 +66,7 @@
   <p class="cm-beat">The same nomenclature powers search, navigation and merchandising - a consistent, user-friendly system aligned with our product catalogue.</p>
 
   <footer class="cm-footer" style="margin-top:var(--space-112);border-top:0;padding-top:0;display:flex;flex-direction:column;align-items:center;gap:24px">
-    <span style="display:flex;gap:24px;justify-content:center"><a class="cm-home" href="../index.html" style="font:var(--text-caption);color:var(--ink);border-bottom:1px solid var(--ink)">Home</a><a class="cm-back" href="./visual-design.html" style="font:var(--text-caption);color:var(--ink);border-bottom:1px solid var(--ink)">Next Project</a></span>
-    <span class="cm-made" style="align-self:flex-end;font:var(--text-meta);color:var(--ink-soft);opacity:.55">Made with Claude</span>
+    <span style="display:flex;gap:24px;justify-content:center"><a class="cm-home" href="../index.html" style="font:var(--text-caption);color:var(--ink);border-bottom:1px solid var(--ink)">Home</a><a class="cm-back" href="./facebook-checkout.html" style="font:var(--text-caption);color:var(--ink);border-bottom:1px solid var(--ink)">Next Project</a></span>
   </footer>
 </div>
 </div>
