@@ -17,8 +17,8 @@
     body{margin:0}
     a{text-decoration:none}
     ::selection{background:rgba(243,222,214,0.6)}
-    .cm-bg{position:absolute;inset:0;opacity:0;animation:cm-bg-fade 120s ease-in-out infinite}
-    @keyframes cm-bg-fade{0%{opacity:0}10%{opacity:1}25%{opacity:1}35%{opacity:0}100%{opacity:0}}
+    .cm-bg{position:absolute;inset:0;opacity:0;animation:cm-bg-fade 120s linear infinite;will-change:opacity}.cm-bgwrap{transform:translateZ(0);backface-visibility:hidden}.cm-burst>*{will-change:opacity,transform}
+    @keyframes cm-bg-fade{0%{opacity:0}12.5%{opacity:1}37.5%{opacity:1}50%{opacity:0}100%{opacity:0}}
     @media (prefers-reduced-motion: reduce){.cm-bg{animation:none}.cm-bg:first-child{opacity:1}}
     .cm-story{font:400 clamp(20px,4vw,27px)/1.25 var(--font-sans);letter-spacing:-.01em}
     .cm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 20px;padding-top:32px}
