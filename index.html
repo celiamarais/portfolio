@@ -67,7 +67,7 @@
             <article class="cm-tile" style="{{ p.tstyle }}">
               <a href="{{ p.href }}" class="cm-cover" aria-label="{{ p.label }}"><img src="{{ p.img }}" alt="{{ p.alt }}" loading="lazy"></a>
               <h3 class="cm-tile-name">{{ p.name }}</h3>
-              <p class="cm-support" style="margin:0"><span>{{ p.line }}</span><sc-if value="{{ p.hasLink }}"> <a href="{{ p.href }}" class="cm-link">{{ p.link }}</a></sc-if></p><sc-if value="{{ p.hasLink2 }}"><p class="cm-support" style="margin:0"><span>{{ p.line2 }}</span> <a href="{{ p.href2 }}" class="cm-link">{{ p.link2 }}</a></p></sc-if><sc-if value="{{ p.hasPw }}"><p class="cm-support" style="margin:0;color:var(--ink-soft)">Password protected. <a href="#" class="cm-link" onClick="{{ p.copyEmail }}">Email for password</a></p></sc-if>
+              <p class="cm-support" style="margin:0"><span>{{ p.line }}</span><sc-if value="{{ p.hasLink }}"> <a href="{{ p.href }}" class="cm-link">{{ p.link }}</a></sc-if></p><sc-if value="{{ p.hasLink2 }}"><p class="cm-support" style="margin:0"><span>{{ p.line2 }}</span> <a href="{{ p.href2 }}" class="cm-link">{{ p.link2 }}</a></p></sc-if><sc-if value="{{ p.hasPw }}"><p class="cm-support" style="margin:0"><a href="#" class="cm-link" onClick="{{ p.copyEmail }}">Email for password</a></p></sc-if>
             </article>
           </sc-for>
         </div>
@@ -101,7 +101,7 @@ const T = (name, page, img, alt, line, link, wide) => ({ name, href: P(page), im
 const GROUPS_RAW = [
   { label: 'Meta', pad: 112, tiles: [
     T('Facebook Web Checkout', 'Facebook Web Checkout', 'assets/images/fig5-t-fb.png', 'Facebook web checkout on a phone', 'A redesign of the global Facebook web checkout and the product system behind it.'),
-    Object.assign(T('Commerce Tools and Post-Purchase Vision', 'Processes and People', 'assets/images/fig5-t-cxp.png', 'Instagram and Facebook logos', 'Products and resources that made us work more efficiently & consistently.', 'Processes and People'), { line2: 'Tasked with our re-engagement strategy, I helped reimagine the post-purchase experience around consistency, delight and messaging.', link2: 'Vision Work', href2: P('Vision Work') })
+    Object.assign(T('Meta Commerce', 'Processes and People', 'assets/images/fig5-t-cxp.png', 'Instagram and Facebook logos', 'Products and resources that made us work more efficiently & consistently.', 'Processes and People'), { line2: 'Tasked with our re-engagement strategy, I helped reimagine the post-purchase experience around consistency, delight and messaging.', link2: 'Vision Work', href2: P('Vision Work') })
   ]},
   { label: 'Spring Health', pad: 112, tiles: [
     T('Spring Health App', 'Spring Mobile App', 'assets/images/fig5-t-spr.png', 'Spring Health sign-in and onboarding screens, with the Moments design system', 'Care plans, assessments and therapy booking lived only on a desktop portal. As the first design hire, I brought these to mobile, and also designed the Moments app, for lower-acuity patients who didn’t want therapy but still needed everyday support.', undefined, true)
