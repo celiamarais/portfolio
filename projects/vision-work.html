@@ -1,55 +1,78 @@
 <!DOCTYPE html>
-<html lang="en" data-cm-locked>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Celia Marais - Password protected</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@300..700&amp;display=swap">
-<style>
-:root{--ink:#231d1a;--soft:rgba(35,29,26,.6);--line:rgba(35,29,26,.14);--paper:#fffdfb}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Karla,system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-main{width:100%;max-width:380px}
-h1{font:400 clamp(20px,4vw,27px)/1.25 Karla,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 8px}
-p{margin:0 0 28px;color:var(--soft)}
-form{display:flex;gap:8px}
-input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
-input:focus{outline:2px solid var(--ink);outline-offset:1px}
-button{font:500 15px/1 Karla,system-ui,sans-serif;padding:0 18px;border:0;border-radius:2px;background:var(--ink);color:var(--paper);cursor:pointer}
-.err{min-height:22px;margin:10px 0 0;font-size:14px;color:#a3352b}
-.links{display:flex;justify-content:space-between;margin-top:32px;font-size:14px}
-a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink)}
-#cm-toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:13px;border-radius:2px;padding:12px 18px;opacity:0;transition:opacity .3s;pointer-events:none}
-</style>
+<script src="../assets/js/support.js"></script>
 </head>
 <body>
-<main>
-  <h1>This project is password protected</h1>
-  <p>Some of this work is under NDA. Email me and I'll send you the password.</p>
-  <form id="f"><label for="pw" style="position:absolute;left:-9999px">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus><button type="submit">Open</button></form>
-  <div class="err" id="err" role="alert"></div>
-  <div class="links"><a href="#" id="em">Email for password</a><a href="../index.html">Back to home</a></div>
-</main>
-<div id="cm-toast" role="status">Email copied to clipboard</div>
-<script>
-(function(){
-var D={"s": "n1SVA+6kyCnCi4nFokAqDg==", "v": "pFRUProhdpmgKVb5", "c": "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", "i": 200000};
-function u(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
-async function open(pw,quiet){
-  try{
-    var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(D.s),iterations:D.i,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
-    var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(D.v)},key,u(D.c));
-    try{sessionStorage.setItem('cm-pw',pw);}catch(_){}
-    var html=new TextDecoder().decode(pt);document.open();document.write(html);document.close();
-  }catch(e){ if(!quiet){document.getElementById('err').textContent='That password didn\u2019t work. Try again.';} }
-}
-document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();open(document.getElementById('pw').value,false);});
-document.getElementById('em').addEventListener('click',function(e){e.preventDefault();var EM='celia.m.marais@gmail.com';
-  var t=document.getElementById('cm-toast');var ok=function(){t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';},1800);};
-  if(navigator.clipboard){navigator.clipboard.writeText(EM).then(ok,ok);}else{ok();}});
-try{var s=sessionStorage.getItem('cm-pw');if(s)open(s,true);}catch(_){}
-})();
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="../assets/ds/celia-marais-portfolio/tokens.css">
+  <link rel="stylesheet" href="../assets/ds/celia-marais-portfolio/components/bundle.css">
+  <script src="../assets/js/image-slot.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@300..700&amp;display=swap">
+  <style>a{text-decoration:none}body{margin:0;background:var(--paper)}::selection{background:rgba(243,222,214,0.6)}.cm-close{position:fixed;top:20px;right:20px;z-index:50;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--hairline);transition:background .2s}.cm-close:hover{background:var(--blush)}.cm-close:focus-visible{outline:2px solid var(--ink);outline-offset:3px}@media (max-width:900px){.cm-nav{padding-right:56px}}.cm-title,.cm-subtitle,.cm-result{font:400 clamp(20px,4vw,27px)/1.25 var(--font-sans);letter-spacing:-.01em}.cm-title{margin:0;color:var(--ink)}.cm-subtitle{color:var(--ink-soft);margin:8px 0 0}.cm-beat{display:block;font:var(--text-support);color:var(--ink);margin:0}.cm-beat b{font-weight:700}.cm-fig{margin:0}.cm-fig img{display:block;width:100%;height:auto}.cm-fig-card{margin:0;background:#fff;border-radius:var(--radius-image);padding:64px}.cm-result-block .cm-support{color:var(--ink-body)}@media (max-width:700px){.cm-fig-card{padding:20px}}@media (max-width:640px){:root{--text-support:400 16px/1.55 var(--font-sans);--text-link:500 16px/1.55 var(--font-sans);--text-footer:400 13px/1.6 var(--font-sans)}.cm-tile-name{font-size:16px}.cm-support,.cm-link{font-size:16px;line-height:1.55}.cm-footer,.cm-footer a{font-size:13px}}</style>
+</helmet>
+
+<div style="background:var(--paper);min-height:100vh;width:100%">
+<a href="../index.html" class="cm-close" aria-label="Close and go back to the home page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+
+<div class="cm-page">
+
+  <nav aria-label="Site" class="cm-nav">
+    <a href="../index.html" class="cm-name">Celia Marais</a>
+    <div class="cm-links">
+      <a href="#">Email</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Resume</a>
+    </div>
+  </nav>
+
+  <header class="cm-header">
+    <h1 class="cm-title">Imagining the future of Commerce at Meta</h1>
+    <p class="cm-context" style="font:var(--text-support);color:var(--ink-body);margin:24px 0 0;max-width:680px">After a purchase, buyers had few reasons to come back to the Meta apps, and sellers had few ways to reach them.</p>
+  </header>
+
+  <div style="height:var(--space-64)"></div>
+
+  <figure class="cm-fig"><img src="../assets/images/fig5-vis-1.png" alt="Orders, order confirmation and activity screens" width="820" height="604" loading="lazy"></figure>
+
+  <div style="height:var(--space-32)"></div>
+
+  <p class="cm-beat">On the Post-Purchase team at Meta, I was tasked with our re-engagement strategy after purchase. How do we give sellers a way to engage their customers, and buyers a reason to come back to shop on the Meta apps?</p>
+
+  <div style="height:var(--space-64)"></div>
+
+  <figure class="cm-fig"><img src="../assets/images/fig5-vis-3.png" alt="Rich business messaging" width="820" height="604" loading="lazy"></figure>
+
+  <div style="height:var(--space-32)"></div>
+
+  <p class="cm-beat">Using messaging as a single touchpoint for buyers to manage their orders, and for brands to nurture them in an informal and engaging way.</p>
+
+  <div style="height:var(--space-64)"></div>
+
+  <figure class="cm-fig"><img src="../assets/images/fig5-vis-2.png" alt="Live order tracking" width="820" height="604" loading="lazy"></figure>
+
+  <div style="height:var(--space-32)"></div>
+
+  <p class="cm-beat">Creating anticipation and excitement around delivery with a differentiated visual tracking experience.</p>
+
+  <footer class="cm-footer" style="margin-top:var(--space-112);border-top:0;padding-top:0;display:flex;flex-direction:column;align-items:center;gap:24px">
+    <span style="display:flex;gap:24px;justify-content:center"><a class="cm-home" href="../index.html" style="font:var(--text-caption);color:var(--ink);border-bottom:1px solid var(--ink)">Home</a><a class="cm-back" href="./payment-failure.html" style="font:var(--text-caption);color:var(--ink);border-bottom:1px solid var(--ink)">Next Project</a></span>
+    <span class="cm-made" style="align-self:flex-end;font:var(--text-meta);color:var(--ink-soft);opacity:.55">Made with Claude</span>
+  </footer>
+</div>
+</div>
+
+</x-dc>
+<script data-cm-email>
+(function(){var EM='celia.m.marais@gmail.com';
+function toast(){var d=document.getElementById('cm-toast');if(!d){d=document.createElement('div');d.id='cm-toast';d.setAttribute('role','status');d.style.cssText='position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:100;background:var(--ink,#231d1a);color:var(--paper,#fff);font:var(--text-meta,500 12px/1.4 sans-serif);letter-spacing:var(--tracking-meta,.02em);border-radius:2px;padding:12px 18px;pointer-events:none;transition:opacity .3s';document.body.appendChild(d);}
+d.textContent='Email copied to clipboard';d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0';},1800);}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var tx=(a.textContent||'').trim();if(!/^email/i.test(tx)&&!a.hasAttribute('data-copy-email'))return;e.preventDefault();
+var done=function(){toast();};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(EM).then(done,function(){fallback();done();});}else{fallback();done();}
+function fallback(){var ta=document.createElement('textarea');ta.value=EM;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}},true);})();
 </script>
 </body>
 </html>
