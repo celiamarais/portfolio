@@ -267,7 +267,7 @@ class Component extends DCLogic {
         e.el.style.width = size + 'px'; e.el.style.height = size + 'px';
         e.el.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px';
         e.el.style.background = 'transparent';
-        e.el.style.boxShadow = 'inset ' + d + 'px ' + d + 'px ' + (d * 2) + 'px rgba(110,90,70,0.2), inset ' + (-d) + 'px ' + (-d) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.85)';
+        e.el.style.boxShadow = (-d) + 'px ' + (-d) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + d + 'px ' + d + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.16), inset 2px 2px 4px rgba(255,255,255,0.7), inset -2px -2px 6px rgba(110,90,70,0.07)';
       }
       const k = i === 0 ? 0.3 : 0.28;
       e.x += (px - e.x) * k; e.y += (py - e.y) * k;
@@ -521,7 +521,7 @@ function panel(){
       rng('strength','Strength',0,1,0.05,'')+rng('blur','Blur',0,80,2,'px')+rng('veil','White wash',0,1,0.05,'')+tog('ambient','Floating blobs')+
       '<h4>Mouse blob</h4>'+tog('cursor','Show')+rng('blobSize','Size',80,900,10,'px')+rng('blobOpacity','Opacity',0,1,0.05,'')+
       rng('follow','Follow speed',0.02,0.5,0.01,'')+rng('blobStretch','Stretch',0.3,3,0.1,'×')+rng('blobAngle','Angle',0,180,5,'°')+
-      '<h4>Deboss trail</h4>'+tog('emboss','Show')+rng('embossDepth','Depth',1,30,1,'px')+rng('embossSize','Size',60,500,10,'px')+rng('embossTrail','Trail length',1,14,1,'')+
+      '<h4>Emboss trail</h4>'+tog('emboss','Show')+rng('embossDepth','Depth',1,30,1,'px')+rng('embossSize','Size',60,500,10,'px')+rng('embossTrail','Trail length',1,14,1,'')+
       '<h4>Particles</h4>'+tog('particles','Show')+rng('particleCount','Amount',10,400,10,'')+rng('particleAlpha','Opacity',0,1,0.05,'')+
       '<h4>Letters</h4>'+tog('letters','Blow letters')+rng('windStrength','Strength',0,3,0.1,'×')+rng('windRadius','Reach',40,400,10,'px')+
       rng('windReturn','Return speed',0.001,0.03,0.001,'')+rng('windSpin','Spin',0,12,0.5,'')+rng('windMax','Max distance',5,200,5,'px')+
