@@ -225,8 +225,49 @@ class Component extends DCLogic {
     this._f.style.transform = 'translate3d(' + this._fx.toFixed(1) + 'px,' + this._fy.toFixed(1) + 'px,0) rotate(' + (F.blobAngle || 0) + 'deg) scale(' + (F.blobStretch || 1) + ',1)';
     const on = F.cursor !== false && performance.now() - this._mt < 1500 ? String(F.blobOpacity == null ? 0.3 : F.blobOpacity) : '0';
     if (this._f.style.opacity !== on) this._f.style.opacity = on;
+    this.emboss(F, F.cursor !== false && performance.now() - this._mt < 1500);
     this.wind();
     this.particles();
+  };
+
+  emboss = (F, active) => {
+    const layer = this.burstRef.current;
+    if (!layer) return;
+    const N = Math.max(1, Math.round(F.embossTrail == null ? 6 : F.embossTrail));
+    if (!this._emb || this._emb.length !== N) {
+      (this._emb || []).forEach((e) => e.el.remove());
+      this._emb = [];
+      for (let i = 0; i < N; i++) {
+        const el = document.createElement('div');
+        el.setAttribute('aria-hidden', 'true');
+        el.style.cssText = 'position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;opacity:0;will-change:transform,opacity;transition:opacity .9s ease';
+        layer.appendChild(el);
+        this._emb.push({ el, x: this._fx, y: this._fy, key: '' });
+      }
+    }
+    const show = F.emboss !== false && active;
+    const D = F.embossDepth == null ? 10 : F.embossDepth;
+    const base = F.embossSize || 220;
+    let px = this._fx, py = this._fy;
+    this._emb.forEach((e, i) => {
+      const t = N > 1 ? i / (N - 1) : 0;
+      const size = Math.round(base * (1 - t * 0.45));
+      const d = Math.max(1, Math.round(D * (1 - t * 0.5)));
+      const key = size + '|' + d;
+      if (e.key !== key) {
+        e.key = key;
+        e.el.style.width = size + 'px'; e.el.style.height = size + 'px';
+        e.el.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px';
+        e.el.style.background = 'linear-gradient(145deg, rgba(255,253,250,0.75), rgba(238,232,226,0.55))';
+        e.el.style.boxShadow = (-d) + 'px ' + (-d) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + d + 'px ' + d + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.16), inset 2px 2px 4px rgba(255,255,255,0.7), inset -2px -2px 6px rgba(110,90,70,0.07)';
+      }
+      const k = i === 0 ? 0.3 : 0.28;
+      e.x += (px - e.x) * k; e.y += (py - e.y) * k;
+      px = e.x; py = e.y;
+      e.el.style.transform = 'translate3d(' + e.x.toFixed(1) + 'px,' + e.y.toFixed(1) + 'px,0)';
+      const o = show ? String((1 - t * 0.75).toFixed(2)) : '0';
+      if (e.el.style.opacity !== o) e.el.style.opacity = o;
+    });
   };
 
   particles = () => {
@@ -368,7 +409,7 @@ class Component extends DCLogic {
   makeBlob = (x, y, ambient) => {
     const layer = this.burstRef.current;
     if (!layer) return;
-    if (layer.childElementCount > 14) return;
+    if (layer.childElementCount > 24) return;
     const d = ambient ? 900 + Math.random() * 500 : 1100;
     const el = document.createElement('div');
     let k = Math.floor(Math.random() * 3);
@@ -431,7 +472,7 @@ class Component extends DCLogic {
 </script>
 <script data-cm-fx>(function(){
 var DEF={cycle:true,speed:120,strength:0.5,blur:28,veil:1,angle:210,cx:47,cy:34,ambient:true,
- cursor:true,blobSize:360,blobOpacity:0.3,follow:0.12,blobStretch:1,blobAngle:0,
+ cursor:true,emboss:true,embossDepth:10,embossSize:220,embossTrail:6,blobSize:360,blobOpacity:0.3,follow:0.12,blobStretch:1,blobAngle:0,
  particles:true,particleCount:140,particleAlpha:0.45,
  letters:true,windStrength:1,windRadius:150,windReturn:0.005,windSpin:3,windMax:70,
  themes:[['#f3ece2','#e6d8c3','#d6c2a5'],['#f2e6de','#e2c9b8','#cfa991'],['#ecebe3','#d9d8c8','#bfbea6'],['#eee8e3','#ddd2c8','#c4b5a7']],
@@ -484,6 +525,7 @@ function panel(){
       rng('strength','Strength',0,1,0.05,'')+rng('blur','Blur',0,80,2,'px')+rng('veil','White wash',0,1,0.05,'')+tog('ambient','Floating blobs')+
       '<h4>Mouse blob</h4>'+tog('cursor','Show')+rng('blobSize','Size',80,900,10,'px')+rng('blobOpacity','Opacity',0,1,0.05,'')+
       rng('follow','Follow speed',0.02,0.5,0.01,'')+rng('blobStretch','Stretch',0.3,3,0.1,'×')+rng('blobAngle','Angle',0,180,5,'°')+
+      '<h4>Emboss trail</h4>'+tog('emboss','Show')+rng('embossDepth','Depth',1,30,1,'px')+rng('embossSize','Size',60,500,10,'px')+rng('embossTrail','Trail length',1,14,1,'')+
       '<h4>Particles</h4>'+tog('particles','Show')+rng('particleCount','Amount',10,400,10,'')+rng('particleAlpha','Opacity',0,1,0.05,'')+
       '<h4>Letters</h4>'+tog('letters','Blow letters')+rng('windStrength','Strength',0,3,0.1,'×')+rng('windRadius','Reach',40,400,10,'px')+
       rng('windReturn','Return speed',0.001,0.03,0.001,'')+rng('windSpin','Spin',0,12,0.5,'')+rng('windMax','Max distance',5,200,5,'px')+
