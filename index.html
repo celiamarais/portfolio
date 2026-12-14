@@ -158,7 +158,7 @@ class Component extends DCLogic {
     clearInterval(this._fc);
     if (this._pc) this._pc.remove();
     if (this._gEl) this._gEl.remove();
-    if (this._embL) this._embL.remove();
+    if (this._embC) this._embC.remove();
     clearTimeout(this._copyT);
   }
 
@@ -237,57 +237,66 @@ class Component extends DCLogic {
   };
 
   emboss = (F, active) => {
-    const layer = this.burstRef.current;
-    if (!layer) return;
-    const N = Math.max(1, Math.round(F.embossTrail == null ? 6 : F.embossTrail));
-    if (!this._emb || this._emb.length !== N) {
-      (this._emb || []).forEach((e) => e.el.remove());
-      this._emb = [];
-      for (let i = 0; i < N; i++) {
-        const el = document.createElement('div');
-        el.setAttribute('aria-hidden', 'true');
-        el.style.cssText = 'position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;opacity:0;will-change:transform,opacity;transition:opacity .9s ease';
-        if (!this._embL) {
-          const L = document.createElement('div');
-          L.setAttribute('aria-hidden', 'true');
-          L.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden';
-          document.body.appendChild(L);
-          this._embL = L;
-        }
-        this._embL.appendChild(el);
-        this._emb.push({ el, x: this._fx, y: this._fy, key: '' });
-      }
+    if (!this._embC) {
+      const c = document.createElement('canvas');
+      c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;transition:opacity .6s ease';
+      document.body.appendChild(c);
+      this._embC = c; this._embX = c.getContext('2d'); this._embH = [];
     }
-    const show = F.emboss !== false && active;
-    const D = F.embossDepth == null ? 10 : F.embossDepth;
-    const base = F.embossSize || 220;
-    let px = this._fx, py = this._fy;
-    this._emb.forEach((e, i) => {
-      const t = N > 1 ? i / (N - 1) : 0;
-      const size = Math.round(4 + (base - 4) * t);
-      const d = Math.max(1, Math.round(D * size / base));
-      const key = size + '|' + d;
-      if (e.key !== key) {
-        e.key = key;
-        e.el.style.width = size + 'px'; e.el.style.height = size + 'px';
-        e.el.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px';
-        e.el.style.background = 'transparent';
-        e.el.style.borderRadius = '0 50% 50% 50%';
-      }
-      const k = i === 0 ? 0.3 : 0.28;
-      e.x += (px - e.x) * k; e.y += (py - e.y) * k;
-      const dx = px - e.x, dy = py - e.y;
-      if (Math.hypot(dx, dy) > 0.5) e.ang = Math.atan2(dy, dx);
-      const rot = (e.ang == null ? Math.PI * 1.25 : e.ang) - Math.PI * 1.25;
-      px = e.x; py = e.y;
-      const cr = Math.cos(-rot), sr = Math.sin(-rot);
-      const lx = (-d) * cr - (-d) * sr, ly = (-d) * sr + (-d) * cr;
-      const ix = 2 * cr - 2 * sr, iy = 2 * sr + 2 * cr;
-      e.el.style.boxShadow = lx.toFixed(1) + 'px ' + ly.toFixed(1) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + (-lx).toFixed(1) + 'px ' + (-ly).toFixed(1) + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.16), inset ' + ix.toFixed(1) + 'px ' + iy.toFixed(1) + 'px 4px rgba(255,255,255,0.7), inset ' + (-ix).toFixed(1) + 'px ' + (-iy).toFixed(1) + 'px 6px rgba(110,90,70,0.07)';
-      e.el.style.transform = 'translate3d(' + e.x.toFixed(1) + 'px,' + e.y.toFixed(1) + 'px,0) rotate(' + (rot * 180 / Math.PI).toFixed(1) + 'deg)';
-      const o = show ? String((1 - t * 0.75).toFixed(2)) : '0';
-      if (e.el.style.opacity !== o) e.el.style.opacity = o;
-    });
+    const c = this._embC, ctx = this._embX;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const now = performance.now();
+    const H = this._embH;
+    const last = H[H.length - 1];
+    if (active && (!last || Math.hypot(last.x - this._fx, last.y - this._fy) > 1.5)) H.push({ x: this._fx, y: this._fy, t: now });
+    const life = 90 * (F.embossTrail == null ? 6 : F.embossTrail);
+    while (H.length && now - H[0].t > life) H.shift();
+    const show = F.emboss !== false;
+    if (!show || H.length < 2) {
+      this._embPts = [];
+      if (this._embDirty) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); this._embDirty = false; }
+      return;
+    }
+    const base = F.embossSize || 220, D = F.embossDepth == null ? 10 : F.embossDepth;
+    const pts = H.slice().reverse();
+    if (active) pts[0] = { x: this._fx, y: this._fy, t: now };
+    const n = pts.length, L = [], R = [], EP = [];
+    this._embPts = EP;
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      let nx = -(b.y - a.y), ny = b.x - a.x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      const age = Math.min(1, (now - pts[i].t) / life), tt = n > 1 ? i / (n - 1) : 0;
+      const wdt = (4 + (base - 4) * tt) * (1 - age * 0.6) / 2;
+      L.push([pts[i].x + nx * wdt, pts[i].y + ny * wdt]); R.push([pts[i].x - nx * wdt, pts[i].y - ny * wdt]);
+      EP.push({ x: pts[i].x, y: pts[i].y, r: wdt });
+    }
+    const tail = pts[n - 1], tw = Math.hypot(L[n - 1][0] - R[n - 1][0], L[n - 1][1] - R[n - 1][1]) / 2;
+    const path = (ox) => {
+      ctx.beginPath();
+      ctx.moveTo(L[0][0] + ox, L[0][1]);
+      for (let i = 1; i < n; i++) ctx.lineTo(L[i][0] + ox, L[i][1]);
+      const ang = Math.atan2(L[n - 1][1] - tail.y, L[n - 1][0] - tail.x);
+      ctx.arc(tail.x + ox, tail.y, tw, ang, ang + Math.PI, false);
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(R[i][0] + ox, R[i][1]);
+      ctx.closePath();
+    };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const OFF = 20000;
+    ctx.save();
+    ctx.shadowBlur = D * 2; ctx.fillStyle = '#000';
+    ctx.shadowColor = 'rgba(110,90,70,0.18)'; ctx.shadowOffsetX = OFF + D; ctx.shadowOffsetY = D;
+    path(-OFF); ctx.fill();
+    ctx.shadowColor = 'rgba(255,255,255,0.95)'; ctx.shadowOffsetX = OFF - D; ctx.shadowOffsetY = -D;
+    path(-OFF); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    path(0); ctx.fill();
+    ctx.restore();
+    this._embDirty = true;
   };
 
   cmyk = (el, text) => {
@@ -482,7 +491,7 @@ class Component extends DCLogic {
         return false;
       }
       if (g.x < -60 || g.x > w + 60 || g.y < -60 || g.y > h + 60) return false;
-      if (now - this._mt < 1500 && (this._emb || []).some((e) => { const sz = parseFloat(e.key) || 0; return parseFloat(e.el.style.opacity || '0') > 0.05 && Math.hypot(g.x - e.x, g.y - e.y) < sz / 2 + g.r; })) {
+      if (now - this._mt < 1500 && (this._embPts || []).some((q) => Math.hypot(g.x - q.x, g.y - q.y) < q.r + g.r)) {
         const hue0 = Math.random() * 360;
         for (let i = 0; i < 46; i++) {
           const a = (i / 46) * 6.283 + Math.random() * 0.12, v = 2 + Math.random() * 3.2;
