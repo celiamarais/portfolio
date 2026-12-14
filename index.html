@@ -296,10 +296,23 @@ class Component extends DCLogic {
           e.el.style.boxShadow = 'inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(75,81,54,.45),2px 2px 0 rgba(75,81,54,.12)';
         } else if (CS === 'atari') {
           const ac = '#ed3a26';
-          const bw = Math.max(4, Math.round(size / 40) * 4), b2 = Math.round(bw * 2.2);
+          const P = size > 60 ? 8 : 4, H = Math.max(2 * P, Math.round(size / P) * P), W = Math.max(2 * P, Math.round(size * 0.62 / (2 * P)) * 2 * P), cx = W / 2;
+          const bw = P * Math.max(1, Math.round(size / 80));
+          const stairs = (y0, y1, half) => {
+            const rows = Math.max(1, Math.round((y1 - y0) / P)), R = [], L = [];
+            for (let k = 0; k < rows; k++) {
+              const ya = y0 + k * P, yb = ya + P, hw = Math.max(P / 2, Math.round(((k + 1) / rows) * half / P) * P);
+              R.push([cx + hw, ya], [cx + hw, yb]); L.unshift([cx - hw, yb], [cx - hw, ya]);
+            }
+            return R.concat(L);
+          };
+          const out = stairs(0, H, W / 2), inn = W / 2 - 2 * bw > P && H - 3 * bw > 2 * P ? stairs(2 * bw, H - bw, W / 2 - 2 * bw) : [];
+          const pts = out.concat([out[0]], inn, inn.length ? [inn[0], out[0]] : []);
+          e.el.style.width = W + 'px'; e.el.style.height = H + 'px';
+          e.el.style.margin = (-H / 2) + 'px 0 0 ' + (-W / 2) + 'px';
           e.el.style.boxShadow = 'none';
           e.el.style.background = ac;
-          e.el.style.clipPath = 'polygon(evenodd, 50% 0, 100% 100%, 0 100%, 50% 0, 50% ' + b2 + 'px, ' + b2 + 'px calc(100% - ' + bw + 'px), calc(100% - ' + b2 + 'px) calc(100% - ' + bw + 'px), 50% ' + b2 + 'px)';
+          e.el.style.clipPath = 'polygon(evenodd, ' + pts.map((q) => q[0] + 'px ' + q[1] + 'px').join(', ') + ')';
         } else if (CS === 'tech') {
           const tc = i % 2 ? '124,92,255' : '0,229,255';
           e.el.style.boxShadow = 'inset 0 0 0 1px rgba(' + tc + ',.7),0 0 14px rgba(' + tc + ',.35),inset 0 0 14px rgba(' + tc + ',.15)';
@@ -317,8 +330,7 @@ class Component extends DCLogic {
         let rz = '';
         if (CS === 'atari') { const q = Math.PI / 4, an = Math.round(((e.ang == null ? -Math.PI / 2 : e.ang) + Math.PI / 2) / q) * q; rz = ' rotate(' + (an * 180 / Math.PI).toFixed(0) + 'deg)'; }
         e.el.style.transform = 'translate3d(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px,0)' + rz;
-        let o = show ? 1 - t * 0.75 : 0;
-        if (CS === 'atari') o *= 0.55;
+        let o = show ? (CS === 'atari' ? 1 : 1 - t * 0.75) : 0;
         if (CS === 'tech') o *= 0.9;
         const os = String(o.toFixed(2));
         if (e.el.style.opacity !== os) e.el.style.opacity = os;
