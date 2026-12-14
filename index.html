@@ -945,6 +945,7 @@ function clone(o){return JSON.parse(JSON.stringify(o));}
 var S=clone(DEF);
 try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.gameColors&&/^(#8a735c,#9a6f57,#7f7e66,#86766a|#00aeef,#ec008c,#ffe600,#1a1a1a|#ff5a4e,#ff9a3c,#ffd84a,#8ee04b,#3fe0c0,#4aa8ff)$/.test(saved.gameColors.join()))delete saved.gameColors;if(saved)for(var k in saved)S[k]=saved[k];}catch(_){}
 var gm=location.search.match(/[?&]game=(soft|k10k|atari|tech)/);if(gm)S.gameStyle=gm[1];
+if(gm)S.game=true;else if(/github\.io$/.test(location.hostname)&&!/[?&]controls/.test(location.search)){S.game=false;S.gameStyle='soft';}
 window.CM_BG=S;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){}}
 function q(x){return document.querySelector(x);}
