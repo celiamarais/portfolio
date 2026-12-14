@@ -387,6 +387,12 @@ class Component extends DCLogic {
     const HR = (PF.blobSize || 360) * 0.3;
     this._gp = this._gp.filter((g) => {
       g.x += g.vx; g.y += g.vy; g.spin += 0.1;
+      if (g.vy > 0 && g.y > h + g.r && g.y - g.vy <= h + g.r) {
+        this._gscore = Math.max(0, this._gscore - 1);
+        (this._gtxt || (this._gtxt = [])).push({ x: Math.min(w - 30, Math.max(10, g.x)), y: h - 28, t: '\u22121', life: 0, col: '#ec008c' });
+        if (this._gEl) this.rollScore('#ec008c');
+        return false;
+      }
       if (g.x < -60 || g.x > w + 60 || g.y < -60 || g.y > h + 60) return false;
       if (now - this._mt < 1500 && (this._emb || []).some((e) => { const sz = parseFloat(e.key) || 0; return parseFloat(e.el.style.opacity || '0') > 0.05 && Math.hypot(g.x - e.x, g.y - e.y) < sz / 2 + g.r; })) {
         const hue0 = Math.random() * 360;
@@ -442,7 +448,7 @@ class Component extends DCLogic {
         const t2 = q.life / 60;
         if (t2 >= 1) return false;
         ctx.globalAlpha = t2 < 0.15 ? t2 / 0.15 : 1 - (t2 - 0.15) / 0.85;
-        ctx.fillStyle = '#231d1a';
+        ctx.fillStyle = q.col || '#231d1a';
         ctx.fillText(q.t, q.x, q.y);
         return true;
       });
