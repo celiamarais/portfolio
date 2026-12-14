@@ -261,8 +261,8 @@ class Component extends DCLogic {
     let px = this._fx, py = this._fy;
     this._emb.forEach((e, i) => {
       const t = N > 1 ? i / (N - 1) : 0;
-      const size = Math.round(base * (1 - t * 0.45));
-      const d = Math.max(1, Math.round(D * (1 - t * 0.5)));
+      const size = Math.round(base * (0.5 + t * 0.5));
+      const d = Math.max(1, Math.round(D * (0.5 + t * 0.5)));
       const key = size + '|' + d;
       if (e.key !== key) {
         e.key = key;
