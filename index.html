@@ -283,6 +283,47 @@ class Component extends DCLogic {
     });
   };
 
+  rollScore = (col) => {
+    const g = this._gEl;
+    if (!g) return;
+    if (!this._gNum) {
+      g.textContent = '';
+      const dots = document.createElement('span');
+      dots.style.cssText = 'display:inline-flex;gap:3px';
+      ['#00aeef', '#ec008c', '#ffe600', '#1a1a1a'].forEach((c) => { const d = document.createElement('span'); d.style.cssText = 'width:8px;height:8px;border-radius:50%;background:' + c; dots.appendChild(d); });
+      g.appendChild(dots);
+      this._gDots = dots;
+      const box = document.createElement('span');
+      box.style.cssText = 'display:inline-block;position:relative;overflow:hidden;height:1.25em;line-height:1.25em;vertical-align:bottom;text-align:right;font-variant-numeric:tabular-nums';
+      const cur = document.createElement('span');
+      cur.style.cssText = 'display:block';
+      box.appendChild(cur);
+      const rest = document.createElement('span');
+      g.appendChild(box); g.appendChild(rest);
+      this._gNum = box; this._gCur = cur; this._gRest = rest;
+    }
+    const box = this._gNum, old = this._gCur;
+    const nu = document.createElement('span');
+    nu.textContent = String(this._gscore);
+    nu.style.cssText = 'display:block;position:absolute;right:0;top:0;transform:translateY(100%);transition:transform .35s cubic-bezier(0.16,1,0.3,1)';
+    box.style.minWidth = Math.max(old.textContent.length, nu.textContent.length) + 'ch';
+    box.appendChild(nu);
+    old.style.position = 'absolute'; old.style.right = '0'; old.style.top = '0';
+    old.style.transition = 'transform .35s cubic-bezier(0.16,1,0.3,1), opacity .35s ease';
+    requestAnimationFrame(() => { nu.style.transform = 'translateY(0)'; old.style.transform = 'translateY(-100%)'; old.style.opacity = '0'; });
+    setTimeout(() => { if (old.parentNode) old.remove(); }, 400);
+    this._gCur = nu;
+    this._gRest.textContent = (this._gscore === 1 ? ' point' : ' points') + ' · best ' + this._gbest;
+    g.style.transform = 'translate(-50%,0)';
+    if (g.animate) g.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 320, easing: 'cubic-bezier(0.34,1.56,0.64,1)' });
+    const ds = this._gDots ? Array.from(this._gDots.children) : [];
+    const hit = ds[(this._gscore - 1) % Math.max(1, ds.length)];
+    if (hit && hit.animate) hit.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-7px) scale(1.5)' }, { transform: 'translateY(0) scale(1)' }], { duration: 420, easing: 'cubic-bezier(0.34,1.56,0.64,1)' });
+    if (col) nu.style.color = /^#1a1a1a$/i.test(col) || /^#ffe600$/i.test(col) ? '#231d1a' : col;
+    clearTimeout(this._gHide);
+    this._gHide = setTimeout(() => { if (this._gEl) this._gEl.style.transform = 'translate(-50%,180%)'; }, 3000);
+  };
+
   particles = () => {
     if (this._rm) return;
     const layer = this.burstRef.current;
@@ -323,12 +364,14 @@ class Component extends DCLogic {
     if (GON && !this._gEl) {
       const g = document.createElement('div');
       g.setAttribute('role', 'status');
-      g.style.cssText = 'position:fixed;right:16px;top:16px;z-index:150;font:500 13px/1 Karla,system-ui,sans-serif;color:#231d1a;background:rgba(255,253,251,0.9);border-radius:20px;padding:9px 14px;box-shadow:0 0 0 1px rgba(35,29,26,.12),0 6px 18px rgba(35,29,26,.06);pointer-events:none;transition:transform .25s cubic-bezier(0.16,1,0.3,1)';
+      g.style.cssText = 'position:fixed;left:50%;bottom:24px;z-index:150;display:flex;align-items:center;gap:10px;font:600 15px/1 Karla,system-ui,sans-serif;color:#231d1a;background:linear-gradient(#fffdfb,#fffdfb) padding-box,linear-gradient(90deg,#00aeef,#ec008c,#ffe600,#1a1a1a,#00aeef) border-box;border:2px solid transparent;border-radius:999px;padding:11px 18px;box-shadow:0 10px 30px rgba(35,29,26,.12);pointer-events:none;white-space:nowrap;transform:translate(-50%,180%);transition:transform .55s cubic-bezier(0.34,1.56,0.64,1)';
       g.textContent = 'Catch the flying specks with your cursor';
       document.body.appendChild(g);
       this._gEl = g;
+      requestAnimationFrame(() => { g.style.transform = 'translate(-50%,0)'; });
+      clearTimeout(this._gHide); this._gHide = setTimeout(() => { if (this._gEl && !this._gscore) this._gEl.style.transform = 'translate(-50%,180%)'; }, 4000);
     }
-    if (!GON && this._gEl) { this._gEl.remove(); this._gEl = null; this._gp = []; }
+    if (!GON && this._gEl) { this._gEl.remove(); this._gEl = null; this._gNum = null; this._gp = []; }
     if (GON && now - this._gt > 1000 / (PF.gameRate || 1.6)) {
       this._gt = now;
       const side = (Math.random() * 4) | 0, m = 20;
@@ -359,9 +402,7 @@ class Component extends DCLogic {
         (this._gtxt || (this._gtxt = [])).push({ x: g.x + 12, y: g.y - 10, t: '+' + pts, life: 0, c: g.c });
         if (this._gscore > this._gbest) { this._gbest = this._gscore; try { localStorage.setItem('cm-game-best', String(this._gbest)); } catch (_) {} }
         if (this._gEl) {
-          this._gEl.textContent = this._gscore + (this._gscore === 1 ? ' point' : ' points') + ' · best ' + this._gbest;
-          this._gEl.style.transform = 'scale(1.1)';
-          clearTimeout(this._gBump); this._gBump = setTimeout(() => { if (this._gEl) this._gEl.style.transform = ''; }, 160);
+          this.rollScore(g.c);
         }
         return false;
       }
