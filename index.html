@@ -343,7 +343,6 @@ class Component extends DCLogic {
       col.appendChild(d); dots.appendChild(col);
       this._gDotCnt.push({ c, d, n });
     });
-    b.appendChild(dots);
     this._gDots = dots;
     const box = document.createElement('span');
     box.style.cssText = 'display:inline-block;position:relative;overflow:hidden;height:1.25em;line-height:1.25em;vertical-align:bottom;text-align:right;font-variant-numeric:tabular-nums;color:#fff';
@@ -428,7 +427,7 @@ class Component extends DCLogic {
     if (GON && !this._gEl) {
       const g = document.createElement('div');
       g.setAttribute('role', 'status');
-      g.style.cssText = 'position:fixed;left:50%;bottom:96px;z-index:150;transition:transform .55s cubic-bezier(0.34,1.56,0.64,1),background-color .3s ease;display:flex;align-items:center;gap:12px;font:700 24px/1 \'Comic Sans MS\',\'Comic Sans\',\'Chalkboard SE\',\'Comic Neue\',cursive;color:#fff;paint-order:stroke fill;background:#4aa8ff;border:2px solid #fff;border-radius:999px;padding:14px 24px;box-shadow:0 10px 30px rgba(35,29,26,.12);pointer-events:auto;white-space:nowrap;transform:translate(-50%,calc(100% + 120px))';
+      g.style.cssText = 'position:fixed;left:50%;bottom:96px;z-index:150;transition:transform .55s cubic-bezier(0.34,1.56,0.64,1),background-color .3s ease;display:flex;align-items:center;gap:12px;font:700 24px/1 \'Helvetica Rounded\',\'Helvetica Neue Rounded\',ui-rounded,\'SF Pro Rounded\',\'Arial Rounded MT Bold\',\'Nunito\',Helvetica,sans-serif;color:#fff;paint-order:stroke fill;background:#4aa8ff;border:2px solid #fff;border-radius:999px;padding:14px 24px;box-shadow:0 10px 30px rgba(35,29,26,.12);pointer-events:auto;white-space:nowrap;transform:translate(-50%,calc(100% + 120px))';
       const body = document.createElement('span');
       body.style.cssText = 'display:flex;align-items:center;gap:12px';
       g.appendChild(body);
@@ -488,11 +487,6 @@ class Component extends DCLogic {
         if (this._gEl) this.rollScore(null, false);
         const bx = Math.min(w - 10, Math.max(10, g.x));
         (this._boom || (this._boom = [])).push({ x: bx, y: h - 2, life: 0 });
-        for (let i = 0; i < 34; i++) {
-          const a = Math.PI + Math.random() * Math.PI, v = 2.5 + Math.random() * 5;
-          this._ps.push({ x: bx, y: h - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 30 + Math.random() * 30,
-            s: 1.2 + Math.random() * 2, c: ['#ff4b4b', '#ff9a3c', '#ffd84a', '#ffffff'][(Math.random() * 4) | 0], al: 1, g: 0.18 });
-        }
         for (let i = 0; i < 8; i++) {
           this._ps.push({ x: bx + (Math.random() - 0.5) * 30, y: h - 10, vx: (Math.random() - 0.5) * 0.8, vy: -0.6 - Math.random() * 0.8, life: 0, max: 60 + Math.random() * 30,
             s: 8 + Math.random() * 10, c: '#7a7066', al: 0.25, g: 0.004 });
@@ -562,7 +556,7 @@ class Component extends DCLogic {
       });
     }
     if (this._gtxt && this._gtxt.length) {
-      ctx.font = "700 28px 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Comic Neue', cursive"; ctx.lineJoin = 'round';
+      ctx.font = "700 28px 'Helvetica Rounded', 'Helvetica Neue Rounded', ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito', Helvetica, sans-serif"; ctx.lineJoin = 'round';
       ctx.textBaseline = 'middle';
       this._gtxt = this._gtxt.filter((q) => {
         q.life += 1; q.y -= 0.6;
