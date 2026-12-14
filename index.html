@@ -314,7 +314,9 @@ class Component extends DCLogic {
       if (CS !== 'soft') {
         const G = CS === 'atari' ? 8 : CS === 'k10k' ? 3 : 0;
         const X = G ? Math.round(e.x / G) * G : e.x, Y = G ? Math.round(e.y / G) * G : e.y;
-        e.el.style.transform = 'translate3d(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px,0)';
+        let rz = '';
+        if (CS === 'atari') { const q = Math.PI / 4, an = Math.round(((e.ang == null ? -Math.PI / 2 : e.ang) + Math.PI / 2) / q) * q; rz = ' rotate(' + (an * 180 / Math.PI).toFixed(0) + 'deg)'; }
+        e.el.style.transform = 'translate3d(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px,0)' + rz;
         let o = show ? 1 - t * 0.75 : 0;
         if (CS === 'atari') o *= 0.55;
         if (CS === 'tech') o *= 0.9;
