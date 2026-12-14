@@ -351,7 +351,7 @@ class Component extends DCLogic {
             life: 0, max: 45 + Math.random() * 45, s: 1 + Math.random() * 1.6,
             c: 'hsl(' + hue.toFixed(0) + ',90%,' + (55 + Math.random() * 15).toFixed(0) + '%)', al: 0.95, g: 0.045 });
         }
-        const bsz = PF.blobSize || 360, pts = bsz >= 300 ? 1 : bsz >= 150 ? 5 : 10;
+        const pts = 1;
         this._gscore += pts;
         (this._gtxt || (this._gtxt = [])).push({ x: g.x + 12, y: g.y - 10, t: '+' + pts, life: 0, c: g.c });
         if (this._gscore > this._gbest) { this._gbest = this._gscore; try { localStorage.setItem('cm-game-best', String(this._gbest)); } catch (_) {} }
