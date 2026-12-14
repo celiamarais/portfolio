@@ -222,6 +222,53 @@ class Component extends DCLogic {
     const on = performance.now() - this._mt < 1500 ? '0.3' : '0';
     if (this._f.style.opacity !== on) this._f.style.opacity = on;
     this.wind();
+    this.particles();
+  };
+
+  particles = () => {
+    if (this._rm) return;
+    const layer = this.burstRef.current;
+    if (!layer) return;
+    if (!this._pc) {
+      const c = document.createElement('canvas');
+      c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+      layer.appendChild(c);
+      this._pc = c; this._pctx = c.getContext('2d'); this._ps = [];
+      this._pcol = ['#a8957c', '#b98d74', '#9c9b84', '#a3958a'];
+    }
+    const c = this._pc, ctx = this._pctx;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const now = performance.now();
+    const vx = this._mx - (this._pmx == null ? this._mx : this._pmx);
+    const vy = this._my - (this._pmy == null ? this._my : this._pmy);
+    this._pmx = this._mx; this._pmy = this._my;
+    const speed = Math.hypot(vx, vy);
+    if (now - this._mt < 1500 && speed > 0.5 && this._ps.length < 140) {
+      const k = Math.min(3, 1 + Math.floor(speed / 12));
+      for (let i = 0; i < k; i++) {
+        const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 120;
+        this._ps.push({ x: this._fx + Math.cos(a) * r, y: this._fy + Math.sin(a) * r,
+          vx: Math.cos(a) * 0.4 + vx * 0.08, vy: Math.sin(a) * 0.4 + vy * 0.08,
+          life: 0, max: 70 + Math.random() * 60, s: 0.8 + Math.random() * 1.4,
+          c: this._pcol[(Math.random() * this._pcol.length) | 0] });
+      }
+    }
+    if (!this._ps.length && !this._pdirty) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    this._ps = this._ps.filter((q) => {
+      q.life += 1; q.x += q.vx; q.y += q.vy; q.vx *= 0.985; q.vy = q.vy * 0.985 - 0.01;
+      const t = q.life / q.max;
+      if (t >= 1) return false;
+      ctx.globalAlpha = Math.sin(Math.PI * t) * 0.45;
+      ctx.fillStyle = q.c;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 6.283); ctx.fill();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+    this._pdirty = this._ps.length > 0;
   };
 
   wind = () => {
