@@ -290,7 +290,7 @@ class Component extends DCLogic {
         e.el.style.background = 'transparent';
         e.el.style.borderRadius = CS === 'soft' ? '0 50% 50% 50%' : CS === 'tech' ? '50%' : '0';
         e.el.style.clipPath = '';
-        e.el.style.transition = CS === 'soft' || CS === 'tech' ? 'opacity 2s ease' : 'opacity 2s steps(8,end)';
+        e.el.style.transition = CS === 'soft' || CS === 'tech' ? 'opacity 2s ease' : CS === 'atari' ? 'opacity .3s steps(2,end)' : 'opacity 2s steps(8,end)';
         if (CS === 'k10k') {
           e.el.style.background = 'rgba(233,232,214,.28)';
           e.el.style.boxShadow = 'inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(75,81,54,.45),2px 2px 0 rgba(75,81,54,.12)';
