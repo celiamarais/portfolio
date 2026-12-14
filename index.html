@@ -221,6 +221,37 @@ class Component extends DCLogic {
     this._f.style.transform = 'translate3d(' + this._fx.toFixed(1) + 'px,' + this._fy.toFixed(1) + 'px,0)';
     const on = performance.now() - this._mt < 1500 ? '0.3' : '0';
     if (this._f.style.opacity !== on) this._f.style.opacity = on;
+    this.wind();
+  };
+
+  wind = () => {
+    if (this._rm === undefined) this._rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (this._rm) return;
+    const now = performance.now();
+    if (!this._wt || now - this._wtT > 2000) {
+      this._wt = Array.from(document.querySelectorAll('.cm-header p, .cm-group-label, .cm-tile'));
+      this._wtT = now;
+    }
+    const active = now - this._mt < 1500;
+    const R = 340, MAX = 6;
+    this._wt.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const nx = Math.max(r.left, Math.min(this._fx, r.right));
+      const ny = Math.max(r.top, Math.min(this._fy, r.bottom));
+      const dist = Math.hypot(nx - this._fx, ny - this._fy);
+      let tx = 0, ty = 0;
+      if (active && dist < R) {
+        const ccx = r.left + r.width / 2, ccy = r.top + r.height / 2;
+        const ux = ccx - this._fx, uy = ccy - this._fy;
+        const n = Math.hypot(ux, uy) || 1;
+        const f = (1 - dist / R) * MAX;
+        tx = ux / n * f; ty = uy / n * f;
+      }
+      el._wx = (el._wx || 0) + (tx - (el._wx || 0)) * 0.06;
+      el._wy = (el._wy || 0) + (ty - (el._wy || 0)) * 0.06;
+      if (Math.abs(el._wx) < 0.01 && Math.abs(el._wy) < 0.01 && !tx && !ty) { if (el.style.translate) el.style.translate = ''; return; }
+      el.style.translate = el._wx.toFixed(2) + 'px ' + el._wy.toFixed(2) + 'px';
+    });
   };
 
   makeBlob = (x, y, ambient) => {
