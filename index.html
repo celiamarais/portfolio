@@ -339,14 +339,14 @@ class Component extends DCLogic {
       const cr = Math.cos(-rot), sr = Math.sin(-rot);
       const lx = (-d) * cr - (-d) * sr, ly = (-d) * sr + (-d) * cr;
       const ix = 2 * cr - 2 * sr, iy = 2 * sr + 2 * cr;
-      e.el.style.boxShadow = lx.toFixed(1) + 'px ' + ly.toFixed(1) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + (-lx).toFixed(1) + 'px ' + (-ly).toFixed(1) + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.16), inset ' + ix.toFixed(1) + 'px ' + iy.toFixed(1) + 'px 4px rgba(255,255,255,0.7), inset ' + (-ix).toFixed(1) + 'px ' + (-iy).toFixed(1) + 'px 6px rgba(110,90,70,0.07)';
+      e.el.style.boxShadow = lx.toFixed(1) + 'px ' + ly.toFixed(1) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + (-lx).toFixed(1) + 'px ' + (-ly).toFixed(1) + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.32), inset ' + ix.toFixed(1) + 'px ' + iy.toFixed(1) + 'px 4px rgba(255,255,255,0.7), inset ' + (-ix).toFixed(1) + 'px ' + (-iy).toFixed(1) + 'px 6px rgba(110,90,70,0.14)';
       if (e.ph == null) { e.ph = Math.random() * 6.283; e.sp = 0.6 + Math.random() * 0.8; }
       const tt = performance.now() / 1000 * e.sp + e.ph, wv = (k) => Math.sin(tt + k * 1.7);
       const rr = [12 + 8 * wv(0), 48 + 12 * wv(1), 52 + 12 * wv(2), 46 + 12 * wv(3), 14 + 8 * wv(4), 50 + 12 * wv(5), 54 + 10 * wv(6), 44 + 12 * wv(7)].map((v) => v.toFixed(0) + '%');
       e.el.style.borderRadius = rr.slice(0, 4).join(' ') + ' / ' + rr.slice(4).join(' ');
       const wob = size * 0.05 * Math.sin(tt * 1.3), sq = 1 + 0.06 * Math.sin(tt * 0.9 + 1);
       e.el.style.transform = 'translate3d(' + (e.x - Math.sin(rot) * wob).toFixed(1) + 'px,' + (e.y + Math.cos(rot) * wob).toFixed(1) + 'px,0) rotate(' + (rot * 180 / Math.PI + 8 * Math.sin(tt * 0.7)).toFixed(1) + 'deg) scale(' + sq.toFixed(3) + ',' + (2 - sq).toFixed(3) + ')';
-      const o = show ? String((1 - t * 0.75).toFixed(2)) : '0';
+      const o = show ? String((1 - t * 0.45).toFixed(2)) : '0';
       if (e.el.style.opacity !== o) e.el.style.opacity = o;
     });
   };
@@ -368,17 +368,17 @@ class Component extends DCLogic {
       soft: {
         cur: 'soft',
         label: 'Soft (original)',
-        g: 'display:flex;flex-direction:column;font:600 21px/1 var(--font-sans,Karla),Arial,sans-serif;letter-spacing:-.01em;color:#fff;background:#4aa8ff;border:none;border-radius:999px;box-shadow:0 10px 30px rgba(35,29,26,.12);transition:transform .55s cubic-bezier(0.34,1.56,0.64,1),background-color .3s ease',
+        g: 'display:flex;flex-direction:column;font:var(--text-link,500 18px/1 Karla,Arial,sans-serif);line-height:1;letter-spacing:var(--tracking-link,0);color:#fff;background:#4aa8ff;border:none;border-radius:999px;box-shadow:0 10px 30px rgba(35,29,26,.12);transition:transform .55s cubic-bezier(0.34,1.56,0.64,1),background-color .3s ease',
         row: 'display:flex;align-items:center;gap:12px', rowPad: '12px 14px 12px 22px', rowOff: '8px',
-        x: B + 'width:30px;height:30px;border-radius:999px;background:#fff;color:#1a1a1a;font:500 18px/1 var(--font-sans,Karla),Arial,sans-serif;margin-left:6px', xFs: '18px', xPlay: '13px',
-        rs: B + 'height:30px;padding:0 14px;border-radius:999px;background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff;font:600 14px/1 var(--font-sans,Karla),Arial,sans-serif',
+        x: B + 'width:30px;height:30px;border-radius:999px;background:#fff;color:#1a1a1a;font:var(--text-link,500 18px/1 Karla,Arial,sans-serif);line-height:1;margin-left:6px', xFs: '18px', xPlay: '13px',
+        rs: B + 'height:30px;padding:0 14px;border-radius:999px;background:transparent;color:#fff;font:var(--text-meta,500 12px/1 Karla,Arial,sans-serif);letter-spacing:var(--tracking-meta,.04em);text-transform:uppercase',
         num: 'color:#fff', focus: '#1a1a1a',
         paint: (g, bar, num, st) => { g.style.background = st === 'idle' ? '#4aa8ff' : st === 'neg' ? '#ff4b4b' : '#1a1a1a'; },
         bump: [[{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 320, easing: 'cubic-bezier(0.34,1.56,0.64,1)' }],
         roll: '.35s cubic-bezier(0.16,1,0.3,1)',
         pal: ['#ff5a4e', '#ff9a3c', '#ffd84a', '#8ee04b', '#3fe0c0', '#4aa8ff'],
         speck: 'blob', spark: { n: 46, P: 0, s: [1, 2.6] }, smoke: { n: 8, P: 0, c: '#7a7066', s: [8, 18], al: 0.25 },
-        boom: 'soft', lf: "700 26px Karla, 'Helvetica Neue', Arial, sans-serif", ls: 3, lsc: '#1a1a1a', lsnap: 0, minus: '#ec008c'
+        boom: 'soft', lf: "400 28px Karla, 'Helvetica Neue', Arial, sans-serif", ls: 3, lsc: '#1a1a1a', lsnap: 0, minus: '#ec008c'
       },
       k10k: {
         cur: 'k10k',
