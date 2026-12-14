@@ -149,6 +149,15 @@ class Component extends DCLogic {
       this._autoT = setTimeout(auto, 1400 + Math.random() * 900);
     };
     this._autoT = setTimeout(auto, 300);
+    this._score = 0;
+    const sc = document.createElement('div');
+    sc.setAttribute('role', 'status');
+    sc.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:150;font:500 13px/1 Karla,system-ui,sans-serif;color:#231d1a;background:rgba(255,253,251,0.9);border-radius:20px;padding:9px 14px;box-shadow:0 0 0 1px rgba(35,29,26,.12),0 6px 18px rgba(35,29,26,.06);pointer-events:none;transition:transform .25s cubic-bezier(0.16,1,0.3,1)';
+    sc.textContent = 'Click a color blob to pop it';
+    document.body.appendChild(sc);
+    this._scoreEl = sc;
+    this._onPop = (e) => this.popAt(e);
+    document.addEventListener('click', this._onPop);
   }
 
   componentWillUnmount() {
@@ -156,6 +165,8 @@ class Component extends DCLogic {
     clearTimeout(this._fallback);
     clearTimeout(this._autoT);
     clearInterval(this._fc);
+    document.removeEventListener('click', this._onPop);
+    if (this._scoreEl) this._scoreEl.remove();
     if (this._embL) this._embL.remove();
     clearTimeout(this._copyT);
   }
@@ -276,6 +287,41 @@ class Component extends DCLogic {
       const o = show ? String((1 - t * 0.75).toFixed(2)) : '0';
       if (e.el.style.opacity !== o) e.el.style.opacity = o;
     });
+  };
+
+  popAt = (e) => {
+    if (e.target.closest && e.target.closest('a, button, input, label, #cm-fx')) return;
+    const layer = this.burstRef.current;
+    if (!layer) return;
+    const x = e.clientX, y = e.clientY;
+    let best = null, bestD = Infinity;
+    Array.from(layer.children).forEach((el) => {
+      if (!el._amb || el._popped || parseFloat(el.style.opacity || '0') < 0.05) return;
+      const dd = Math.hypot(el._cx - x, el._cy - y);
+      if (dd < el._d * 0.34 && dd < bestD) { best = el; bestD = dd; }
+    });
+    if (!best) return;
+    best._popped = true;
+    const color = best.style.backgroundColor || '#cfa991';
+    best.style.transition = 'opacity .35s ease, transform .35s cubic-bezier(0.16,1,0.3,1)';
+    best.style.opacity = '0';
+    best.style.transform = 'scale(1.2)';
+    setTimeout(() => best.remove(), 400);
+    if (this._mx == null) { this._mx = x; this._my = y; this._fx = x; this._fy = y; this._mt = 0; }
+    this.particles();
+    if (this._ps) {
+      for (let i = 0; i < 34; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4;
+        this._ps.push({ x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 0, max: 50 + Math.random() * 50, s: 1.4 + Math.random() * 2.2, c: color });
+      }
+    }
+    this._score += 1;
+    if (this._scoreEl) {
+      this._scoreEl.textContent = this._score + (this._score === 1 ? ' blob popped' : ' blobs popped');
+      this._scoreEl.style.transform = 'scale(1.12)';
+      setTimeout(() => { if (this._scoreEl) this._scoreEl.style.transform = ''; }, 180);
+    }
   };
 
   particles = () => {
@@ -422,6 +468,7 @@ class Component extends DCLogic {
       'mask-image:radial-gradient(circle, #000 30%, transparent 70%)'
     ].join(';');
     layer.appendChild(el);
+    el._cx = x; el._cy = y; el._d = d; el._amb = ambient;
     const fade = setInterval(() => { k += 1; el.style.backgroundColor = this._colorAt(k); }, 2600);
     requestAnimationFrame(() => { el.style.opacity = ambient ? '0.16' : '0.2'; el.style.transform = 'scale(1)'; });
     const hold = ambient ? 5200 : 2600;
