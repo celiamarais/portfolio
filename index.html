@@ -294,6 +294,19 @@ class Component extends DCLogic {
     }
   };
 
+  applyGameMin = () => {
+    const g = this._gEl, x = this._gX, b = this._gBody;
+    if (!g || !x || !b) return;
+    const off = !!this._gOff;
+    b.style.display = off ? 'none' : 'flex';
+    x.textContent = off ? '\u25b6' : '\u00d7';
+    x.style.fontSize = off ? '13px' : '20px';
+    x.setAttribute('aria-label', off ? 'Open the game' : 'Minimize the game');
+    x.title = off ? 'Play the game' : 'Minimize';
+    g.style.padding = off ? '8px' : '14px 24px';
+    x.style.marginLeft = off ? '0' : '4px';
+  };
+
   rollScore = (col) => {
     const g = this._gEl;
     if (!g) return;
@@ -372,7 +385,8 @@ class Component extends DCLogic {
     }
     if (this._gOff === undefined) { try { this._gOff = localStorage.getItem('cm-game-off') === '1'; } catch (_) { this._gOff = false; } }
     if (window.CM_GAME_ON && window.CM_GAME_ON !== this._gOnSeen) { this._gOnSeen = window.CM_GAME_ON; this._gOff = false; }
-    const GON = PF.game !== false && !this._gOff;
+    const GON = PF.game !== false;
+    const GPLAY = GON && !this._gOff;
     if (GON && !this._gEl) {
       const g = document.createElement('div');
       g.setAttribute('role', 'status');
@@ -391,16 +405,20 @@ class Component extends DCLogic {
       x.addEventListener('blur', () => { x.style.outline = ''; });
       x.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        this._gOff = true;
-        try { localStorage.setItem('cm-game-off', '1'); } catch (_) {}
+        this._gOff = !this._gOff;
+        try { if (this._gOff) localStorage.setItem('cm-game-off', '1'); else localStorage.removeItem('cm-game-off'); } catch (_) {}
+        this._gp = [];
+        this.applyGameMin();
       });
       g.appendChild(x);
+      this._gX = x;
+      this.applyGameMin();
       document.body.appendChild(g);
       this._gEl = g;
       requestAnimationFrame(() => { g.style.transform = 'translate(-50%,0)'; });
     }
-    if (!GON && this._gEl) { const old = this._gEl; old.style.transform = 'translate(-50%,calc(100% + 120px))'; setTimeout(() => old.remove(), 600); this._gEl = null; this._gNum = null; this._gBody = null; this._gp = []; }
-    if (GON && now - this._gt > 1000 / (PF.gameRate || 1.6)) {
+    if (!GON && this._gEl) { this._gX = null; const old = this._gEl; old.style.transform = 'translate(-50%,calc(100% + 120px))'; setTimeout(() => old.remove(), 600); this._gEl = null; this._gNum = null; this._gBody = null; this._gp = []; }
+    if (GPLAY && now - this._gt > 1000 / (PF.gameRate || 1.6)) {
       this._gt = now;
       const side = Math.random() < 0.5 ? 0 : (Math.random() < 0.5 ? 1 : 3), m = 20;
       let sx, sy;
