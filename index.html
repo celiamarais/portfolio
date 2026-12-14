@@ -34,10 +34,10 @@
 
 <div onMouseMove="{{ spawnBurst }}" style="font-family:var(--font-sans);background:var(--paper);color:var(--ink);position:relative;min-height:100vh">
   <div ref="{{ bgRef }}" class="cm-bgwrap" style="position:fixed;inset:-25%;z-index:0;pointer-events:none;opacity:0.5">
-    <div class="cm-bg" style="animation-delay:0s;background:conic-gradient(from 210deg at 47% 34%, #fbeee6 0deg, #f6d9cd 55deg, #efc4b1 120deg, #f3ded6 200deg, #fbf3ea 275deg, #fbeee6 360deg)"></div>
-    <div class="cm-bg" style="animation-delay:-30s;background:conic-gradient(from 210deg at 47% 34%, #eef2e6 0deg, #dce6d2 55deg, #c9d9c0 120deg, #dfe8d8 200deg, #f1f4ea 275deg, #eef2e6 360deg)"></div>
-    <div class="cm-bg" style="animation-delay:-60s;background:conic-gradient(from 210deg at 47% 34%, #f2edf5 0deg, #e2d7ea 55deg, #d3c4e0 120deg, #e6dcee 200deg, #f5f1f7 275deg, #f2edf5 360deg)"></div>
-    <div class="cm-bg" style="animation-delay:-90s;background:conic-gradient(from 210deg at 47% 34%, #fdf0e2 0deg, #f8dcc0 55deg, #f2c9a2 120deg, #f6dcc4 200deg, #fcf1e4 275deg, #fdf0e2 360deg)"></div>
+    <div class="cm-bg" style="animation-delay:0s;background:conic-gradient(from 210deg at 47% 34%, #f3ece2 0deg, #e6d8c3 55deg, #d6c2a5 120deg, #e9dccb 200deg, #f6f0e7 275deg, #f3ece2 360deg)"></div>
+    <div class="cm-bg" style="animation-delay:-30s;background:conic-gradient(from 210deg at 47% 34%, #f2e6de 0deg, #e2c9b8 55deg, #cfa991 120deg, #e6d0c1 200deg, #f5ece6 275deg, #f2e6de 360deg)"></div>
+    <div class="cm-bg" style="animation-delay:-60s;background:conic-gradient(from 210deg at 47% 34%, #ecebe3 0deg, #d9d8c8 55deg, #bfbea6 120deg, #dddccd 200deg, #f1f0ea 275deg, #ecebe3 360deg)"></div>
+    <div class="cm-bg" style="animation-delay:-90s;background:conic-gradient(from 210deg at 47% 34%, #eee8e3 0deg, #ddd2c8 55deg, #c4b5a7 120deg, #e1d7ce 200deg, #f3eee9 275deg, #eee8e3 360deg)"></div>
   </div>
   <div class="cm-veil" style="position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg, rgba(255,251,246,0.62) 0%, rgba(255,251,246,0.32) 45%, rgba(255,251,246,0.7) 100%)"></div>
   <div ref="{{ burstRef }}" class="cm-burst" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden"></div>
@@ -123,7 +123,7 @@ const BRAND_STYLE = {
 class Component extends DCLogic {
   state = { copied: false, lightbox: false };
   _burstOn = true;
-  _palette = ['#f6d9cd', '#efc4b1', '#dce6d2', '#c9d9c0', '#e2d7ea', '#d3c4e0', '#f8dcc0', '#f2c9a2'];
+  _palette = ['#e6d8c3', '#d6c2a5', '#e2c9b8', '#cfa991', '#d9d8c8', '#bfbea6', '#ddd2c8', '#c4b5a7'];
   _colorAt = (offset) => {
     const step = Math.floor(performance.now() / 2600) + (offset || 0);
     const pal = (window.CM_BG && window.CM_BG.blobs) || this._palette;
@@ -138,6 +138,7 @@ class Component extends DCLogic {
     const tick = () => {
       this.revealVisible();
       this.syncRatios();
+      this.follow();
       this._raf = requestAnimationFrame(tick);
     };
     this._raf = requestAnimationFrame(tick);
@@ -154,6 +155,7 @@ class Component extends DCLogic {
     cancelAnimationFrame(this._raf);
     clearTimeout(this._fallback);
     clearTimeout(this._autoT);
+    clearInterval(this._fc);
     clearTimeout(this._copyT);
   }
 
@@ -188,11 +190,37 @@ class Component extends DCLogic {
   };
 
   spawnBurst = (e) => {
-    if (window.CM_BG && !window.CM_BG.cursor) return;
-    const now = performance.now();
-    if (this._lastBurst && now - this._lastBurst < 140) return;
-    this._lastBurst = now;
-    this.makeBlob(e.clientX, e.clientY, false);
+    this._mx = e.clientX;
+    this._my = e.clientY;
+    this._mt = performance.now();
+  };
+
+  follow = () => {
+    const layer = this.burstRef.current;
+    if (!layer || this._mx == null) return;
+    if (!this._f) {
+      const d = 360;
+      const el = document.createElement('div');
+      el.style.cssText = [
+        'position:absolute', 'left:0', 'top:0',
+        'width:' + d + 'px', 'height:' + d + 'px',
+        'margin:' + (-d / 2) + 'px 0 0 ' + (-d / 2) + 'px',
+        'border-radius:50%', 'pointer-events:none', 'opacity:0',
+        'will-change:transform,opacity',
+        'transition:opacity 1.2s ease, background-color 2.6s ease',
+        'background-color:' + this._colorAt(0),
+        '-webkit-mask-image:radial-gradient(circle, #000 15%, transparent 70%)',
+        'mask-image:radial-gradient(circle, #000 15%, transparent 70%)'
+      ].join(';');
+      layer.appendChild(el);
+      this._f = el; this._fx = this._mx; this._fy = this._my; this._fk = 0;
+      this._fc = setInterval(() => { this._fk += 1; el.style.backgroundColor = this._colorAt(this._fk); }, 2600);
+    }
+    this._fx += (this._mx - this._fx) * 0.12;
+    this._fy += (this._my - this._fy) * 0.12;
+    this._f.style.transform = 'translate3d(' + this._fx.toFixed(1) + 'px,' + this._fy.toFixed(1) + 'px,0)';
+    const on = performance.now() - this._mt < 1500 ? '0.3' : '0';
+    if (this._f.style.opacity !== on) this._f.style.opacity = on;
   };
 
   makeBlob = (x, y, ambient) => {
