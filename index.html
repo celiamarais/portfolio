@@ -156,6 +156,7 @@ class Component extends DCLogic {
     clearTimeout(this._fallback);
     clearTimeout(this._autoT);
     clearInterval(this._fc);
+    if (this._gEl) this._gEl.remove();
     if (this._embL) this._embL.remove();
     clearTimeout(this._copyT);
   }
@@ -310,20 +311,75 @@ class Component extends DCLogic {
           c: this._pcol[(Math.random() * this._pcol.length) | 0] });
       }
     }
-    if (!this._ps.length && !this._pdirty) return;
+    if (!this._gp) {
+      this._gp = []; this._gt = now; this._gscore = 0;
+      try { this._gbest = parseInt(localStorage.getItem('cm-game-best') || '0', 10) || 0; } catch (_) { this._gbest = 0; }
+    }
+    const GON = PF.game !== false;
+    if (GON && !this._gEl) {
+      const g = document.createElement('div');
+      g.setAttribute('role', 'status');
+      g.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:150;font:500 13px/1 Karla,system-ui,sans-serif;color:#231d1a;background:rgba(255,253,251,0.9);border-radius:20px;padding:9px 14px;box-shadow:0 0 0 1px rgba(35,29,26,.12),0 6px 18px rgba(35,29,26,.06);pointer-events:none;transition:transform .25s cubic-bezier(0.16,1,0.3,1)';
+      g.textContent = 'Catch the flying specks with your cursor';
+      document.body.appendChild(g);
+      this._gEl = g;
+    }
+    if (!GON && this._gEl) { this._gEl.remove(); this._gEl = null; this._gp = []; }
+    if (GON && now - this._gt > 1000 / (PF.gameRate || 1.6)) {
+      this._gt = now;
+      const side = (Math.random() * 4) | 0, m = 20;
+      let sx, sy;
+      if (side === 0) { sx = Math.random() * w; sy = -m; } else if (side === 1) { sx = w + m; sy = Math.random() * h; }
+      else if (side === 2) { sx = Math.random() * w; sy = h + m; } else { sx = -m; sy = Math.random() * h; }
+      const tx = w * (0.2 + Math.random() * 0.6), ty = h * (0.2 + Math.random() * 0.6);
+      const dl = Math.hypot(tx - sx, ty - sy) || 1, sp = 2 + Math.random() * 2.5 * (PF.gameSpeed || 1);
+      this._gp.push({ x: sx, y: sy, vx: (tx - sx) / dl * sp, vy: (ty - sy) / dl * sp, r: 3 + Math.random() * 2.5,
+        c: ['#8a735c', '#9a6f57', '#7f7e66', '#86766a'][(Math.random() * 4) | 0], spin: Math.random() * 6.283 });
+    }
+    const HR = (PF.blobSize || 360) * 0.3;
+    this._gp = this._gp.filter((g) => {
+      g.x += g.vx; g.y += g.vy; g.spin += 0.1;
+      if (g.x < -60 || g.x > w + 60 || g.y < -60 || g.y > h + 60) return false;
+      if (PF.cursor !== false && now - this._mt < 1500 && Math.hypot(g.x - this._fx, g.y - this._fy) < HR) {
+        for (let i = 0; i < 22; i++) {
+          const a = Math.random() * 6.283, v = 1 + Math.random() * 3.5;
+          this._ps.push({ x: g.x, y: g.y, vx: Math.cos(a) * v + g.vx * 0.3, vy: Math.sin(a) * v + g.vy * 0.3,
+            life: 0, max: 35 + Math.random() * 40, s: 0.8 + Math.random() * 1.8, c: g.c, al: 0.8 });
+        }
+        this._gscore += 1;
+        if (this._gscore > this._gbest) { this._gbest = this._gscore; try { localStorage.setItem('cm-game-best', String(this._gbest)); } catch (_) {} }
+        if (this._gEl) {
+          this._gEl.textContent = this._gscore + ' exploded · best ' + this._gbest;
+          this._gEl.style.transform = 'scale(1.1)';
+          clearTimeout(this._gBump); this._gBump = setTimeout(() => { if (this._gEl) this._gEl.style.transform = ''; }, 160);
+        }
+        return false;
+      }
+      return true;
+    });
+    if (!this._ps.length && !this._pdirty && !this._gp.length && !this._gdirty) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     this._ps = this._ps.filter((q) => {
       q.life += 1; q.x += q.vx; q.y += q.vy; q.vx *= 0.985; q.vy = q.vy * 0.985 - 0.01;
       const t = q.life / q.max;
       if (t >= 1) return false;
-      ctx.globalAlpha = Math.sin(Math.PI * t) * (PF.particleAlpha == null ? 0.45 : PF.particleAlpha);
+      ctx.globalAlpha = Math.sin(Math.PI * t) * (q.al != null ? q.al : (PF.particleAlpha == null ? 0.45 : PF.particleAlpha));
       ctx.fillStyle = q.c;
       ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 6.283); ctx.fill();
       return true;
     });
+    this._gp.forEach((g) => {
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = g.c; ctx.lineWidth = g.r * 0.9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(g.x - g.vx * 6, g.y - g.vy * 6); ctx.lineTo(g.x, g.y); ctx.stroke();
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = g.c;
+      ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 6.283); ctx.fill();
+    });
     ctx.globalAlpha = 1;
     this._pdirty = this._ps.length > 0;
+    this._gdirty = this._gp.length > 0;
   };
 
   splitLetters = () => {
@@ -469,7 +525,7 @@ class Component extends DCLogic {
 <script data-cm-fx>(function(){
 var DEF={cycle:true,speed:120,strength:0.5,blur:28,veil:1,angle:210,cx:47,cy:34,ambient:true,
  cursor:true,emboss:true,embossDepth:10,embossSize:220,embossTrail:6,blobSize:360,blobOpacity:0.3,follow:0.12,blobStretch:1,blobAngle:0,
- particles:true,particleCount:140,particleAlpha:0.45,
+ particles:true,particleCount:140,game:true,gameRate:1.6,gameSpeed:1,particleAlpha:0.45,
  letters:true,windStrength:1,windRadius:150,windReturn:0.005,windSpin:3,windMax:70,
  themes:[['#f3ece2','#e6d8c3','#d6c2a5'],['#f2e6de','#e2c9b8','#cfa991'],['#ecebe3','#d9d8c8','#bfbea6'],['#eee8e3','#ddd2c8','#c4b5a7']],
  blobs:['#e6d8c3','#d6c2a5','#e2c9b8','#cfa991','#d9d8c8','#bfbea6','#ddd2c8','#c4b5a7'],
@@ -523,6 +579,7 @@ function panel(){
       rng('follow','Follow speed',0.02,0.5,0.01,'')+rng('blobStretch','Stretch',0.3,3,0.1,'×')+rng('blobAngle','Angle',0,180,5,'°')+
       '<h4>Emboss trail</h4>'+tog('emboss','Show')+rng('embossDepth','Depth',1,30,1,'px')+rng('embossSize','Size',60,500,10,'px')+rng('embossTrail','Trail length',1,14,1,'')+
       '<h4>Particles</h4>'+tog('particles','Show')+rng('particleCount','Amount',10,400,10,'')+rng('particleAlpha','Opacity',0,1,0.05,'')+
+      '<h4>Game</h4>'+tog('game','Flying specks game')+rng('gameRate','Specks per second',0.3,6,0.1,'')+rng('gameSpeed','Speed',0.3,3,0.1,'×')+
       '<h4>Letters</h4>'+tog('letters','Blow letters')+rng('windStrength','Strength',0,3,0.1,'×')+rng('windRadius','Reach',40,400,10,'px')+
       rng('windReturn','Return speed',0.001,0.03,0.001,'')+rng('windSpin','Spin',0,12,0.5,'')+rng('windMax','Max distance',5,200,5,'px')+
       '<h4>Gradient colors</h4>';
