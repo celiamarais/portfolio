@@ -156,6 +156,7 @@ class Component extends DCLogic {
     clearTimeout(this._fallback);
     clearTimeout(this._autoT);
     clearInterval(this._fc);
+    if (this._pc) this._pc.remove();
     if (this._gEl) this._gEl.remove();
     if (this._embL) this._embL.remove();
     clearTimeout(this._copyT);
@@ -286,8 +287,8 @@ class Component extends DCLogic {
     if (!this._pc) {
       const c = document.createElement('canvas');
       c.setAttribute('aria-hidden', 'true');
-      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-      layer.appendChild(c);
+      c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6';
+      document.body.appendChild(c);
       this._pc = c; this._pctx = c.getContext('2d'); this._ps = [];
       this._pcol = ['#a8957c', '#b98d74', '#9c9b84', '#a3958a'];
     }
