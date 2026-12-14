@@ -289,13 +289,17 @@ class Component extends DCLogic {
         e.el.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px';
         e.el.style.background = 'transparent';
         e.el.style.borderRadius = CS === 'soft' ? '0 50% 50% 50%' : CS === 'tech' ? '50%' : '0';
-        e.el.style.transition = CS === 'soft' || CS === 'tech' ? 'opacity .9s ease' : 'opacity .9s steps(4,end)';
+        e.el.style.clipPath = '';
+        e.el.style.transition = CS === 'soft' || CS === 'tech' ? 'opacity 2s ease' : 'opacity 2s steps(8,end)';
         if (CS === 'k10k') {
           e.el.style.background = 'rgba(233,232,214,.28)';
           e.el.style.boxShadow = 'inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(75,81,54,.45),2px 2px 0 rgba(75,81,54,.12)';
         } else if (CS === 'atari') {
           const ac = ['#e8482c', '#fc9838', '#fcfc68', '#5cc838', '#40a8f8', '#d050c8'][i % 6];
-          e.el.style.boxShadow = 'inset 0 0 0 ' + Math.max(4, Math.round(size / 40) * 4) + 'px ' + ac;
+          const bw = Math.max(4, Math.round(size / 40) * 4), b2 = Math.round(bw * 2.2);
+          e.el.style.boxShadow = 'none';
+          e.el.style.background = ac;
+          e.el.style.clipPath = 'polygon(evenodd, 50% 0, 100% 100%, 0 100%, 50% 0, 50% ' + b2 + 'px, ' + b2 + 'px calc(100% - ' + bw + 'px), calc(100% - ' + b2 + 'px) calc(100% - ' + bw + 'px), 50% ' + b2 + 'px)';
         } else if (CS === 'tech') {
           const tc = i % 2 ? '124,92,255' : '0,229,255';
           e.el.style.boxShadow = 'inset 0 0 0 1px rgba(' + tc + ',.7),0 0 14px rgba(' + tc + ',.35),inset 0 0 14px rgba(' + tc + ',.15)';
@@ -640,7 +644,7 @@ class Component extends DCLogic {
         return false;
       }
       if (g.x < -60 || g.x > w + 60 || g.y < -60 || g.y > h + 60) return false;
-      if (now - this._mt < 1500 && (this._emb || []).some((e) => { const sz = parseFloat(e.key) || 0; return parseFloat(e.el.style.opacity || '0') > 0.05 && Math.hypot(g.x - e.x, g.y - e.y) < sz / 2 + g.r; })) {
+      if (now - this._mt < 2600 && (this._emb || []).some((e) => { const sz = parseFloat(e.key) || 0; return parseFloat(e.el.style.opacity || '0') > 0.05 && Math.hypot(g.x - e.x, g.y - e.y) < sz / 2 + g.r; })) {
         const hue0 = Math.random() * 360;
         const SPK = GT0.spark;
         for (let i = 0; i < SPK.n; i++) {
