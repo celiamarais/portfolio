@@ -333,8 +333,9 @@ class Component extends DCLogic {
       else if (side === 2) { sx = Math.random() * w; sy = h + m; } else { sx = -m; sy = Math.random() * h; }
       const tx = w * (0.2 + Math.random() * 0.6), ty = h * (0.2 + Math.random() * 0.6);
       const dl = Math.hypot(tx - sx, ty - sy) || 1, sp = 2 + Math.random() * 2.5 * (PF.gameSpeed || 1);
-      this._gp.push({ x: sx, y: sy, vx: (tx - sx) / dl * sp, vy: (ty - sy) / dl * sp, r: (3 + Math.random() * 2.5) * (PF.gameSize || 1),
-        c: (PF.gameColors || ['#8a735c', '#9a6f57', '#7f7e66', '#86766a'])[(Math.random() * (PF.gameColors || [0, 0, 0, 0]).length) | 0], spin: Math.random() * 6.283 });
+      this._gp.push({ x: sx, y: sy, vx: (tx - sx) / dl * sp, vy: (ty - sy) / dl * sp, r: (2 + Math.pow(Math.random(), 1.6) * 10) * (PF.gameSize || 1),
+        c: (PF.gameColors || ['#00aeef', '#ec008c', '#ffe600', '#1a1a1a'])[(Math.random() * (PF.gameColors || [0, 0, 0, 0]).length) | 0], spin: Math.random() * 6.283,
+        shape: [0, 1, 2, 3, 4, 5, 6].map(() => 0.78 + Math.random() * 0.38) });
     }
     const HR = (PF.blobSize || 360) * 0.3;
     this._gp = this._gp.filter((g) => {
@@ -349,10 +350,12 @@ class Component extends DCLogic {
             life: 0, max: 45 + Math.random() * 45, s: 1 + Math.random() * 1.6,
             c: 'hsl(' + hue.toFixed(0) + ',90%,' + (55 + Math.random() * 15).toFixed(0) + '%)', al: 0.95, g: 0.045 });
         }
-        this._gscore += 1;
+        const pts = Math.max(1, Math.round(400 / (PF.blobSize || 360)));
+        this._gscore += pts;
+        (this._gtxt || (this._gtxt = [])).push({ x: g.x + 12, y: g.y - 10, t: '+' + pts, life: 0, c: g.c });
         if (this._gscore > this._gbest) { this._gbest = this._gscore; try { localStorage.setItem('cm-game-best', String(this._gbest)); } catch (_) {} }
         if (this._gEl) {
-          this._gEl.textContent = this._gscore + ' exploded · best ' + this._gbest;
+          this._gEl.textContent = this._gscore + (this._gscore === 1 ? ' point' : ' points') + ' · best ' + this._gbest;
           this._gEl.style.transform = 'scale(1.1)';
           clearTimeout(this._gBump); this._gBump = setTimeout(() => { if (this._gEl) this._gEl.style.transform = ''; }, 160);
         }
@@ -360,7 +363,7 @@ class Component extends DCLogic {
       }
       return true;
     });
-    if (!this._ps.length && !this._pdirty && !this._gp.length && !this._gdirty) return;
+    if (!this._ps.length && !this._pdirty && !this._gp.length && !this._gdirty && !(this._gtxt && this._gtxt.length)) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     this._ps = this._ps.filter((q) => {
@@ -373,10 +376,32 @@ class Component extends DCLogic {
       return true;
     });
     this._gp.forEach((g) => {
-      ctx.globalAlpha = 0.8;
+      ctx.globalAlpha = 0.9;
       ctx.fillStyle = g.c;
-      ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 6.283); ctx.fill();
+      const sh = g.shape || [1, 1, 1, 1, 1, 1, 1], n = sh.length;
+      const pt = (j) => { const a = g.spin + (j / n) * 6.283, rr = g.r * sh[j % n]; return [g.x + Math.cos(a) * rr, g.y + Math.sin(a) * rr]; };
+      ctx.beginPath();
+      let p0 = pt(0), p1 = pt(1);
+      ctx.moveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
+      for (let j = 1; j <= n; j++) {
+        const a1 = pt(j), a2 = pt(j + 1);
+        ctx.quadraticCurveTo(a1[0], a1[1], (a1[0] + a2[0]) / 2, (a1[1] + a2[1]) / 2);
+      }
+      ctx.closePath(); ctx.fill();
     });
+    if (this._gtxt && this._gtxt.length) {
+      ctx.font = '600 15px Karla, system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      this._gtxt = this._gtxt.filter((q) => {
+        q.life += 1; q.y -= 0.6;
+        const t2 = q.life / 60;
+        if (t2 >= 1) return false;
+        ctx.globalAlpha = t2 < 0.15 ? t2 / 0.15 : 1 - (t2 - 0.15) / 0.85;
+        ctx.fillStyle = '#231d1a';
+        ctx.fillText(q.t, q.x, q.y);
+        return true;
+      });
+    }
     ctx.globalAlpha = 1;
     this._pdirty = this._ps.length > 0;
     this._gdirty = this._gp.length > 0;
@@ -525,7 +550,7 @@ class Component extends DCLogic {
 <script data-cm-fx>(function(){
 var DEF={cycle:true,speed:120,strength:0.5,blur:28,veil:1,angle:210,cx:47,cy:34,ambient:true,
  cursor:true,emboss:true,embossDepth:10,embossSize:220,embossTrail:6,blobSize:360,blobOpacity:0.3,follow:0.12,blobStretch:1,blobAngle:0,
- particles:true,particleCount:140,game:true,gameRate:1.6,gameSpeed:1,gameSize:1,gameColors:['#8a735c','#9a6f57','#7f7e66','#86766a'],particleAlpha:0.45,
+ particles:true,particleCount:140,game:true,gameRate:1.6,gameSpeed:1,gameSize:1,gameColors:['#00aeef','#ec008c','#ffe600','#1a1a1a'],particleAlpha:0.45,
  letters:true,windStrength:1,windRadius:150,windReturn:0.005,windSpin:3,windMax:70,
  themes:[['#f3ece2','#e6d8c3','#d6c2a5'],['#f2e6de','#e2c9b8','#cfa991'],['#ecebe3','#d9d8c8','#bfbea6'],['#eee8e3','#ddd2c8','#c4b5a7']],
  blobs:['#e6d8c3','#d6c2a5','#e2c9b8','#cfa991','#d9d8c8','#bfbea6','#ddd2c8','#c4b5a7'],
@@ -533,7 +558,7 @@ var DEF={cycle:true,speed:120,strength:0.5,blur:28,veil:1,angle:210,cx:47,cy:34,
 var KEY='cm-fx-v1';
 function clone(o){return JSON.parse(JSON.stringify(o));}
 var S=clone(DEF);
-try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)for(var k in saved)S[k]=saved[k];}catch(_){}
+try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.gameColors&&saved.gameColors.join()==='#8a735c,#9a6f57,#7f7e66,#86766a')delete saved.gameColors;if(saved)for(var k in saved)S[k]=saved[k];}catch(_){}
 window.CM_BG=S;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){}}
 function q(x){return document.querySelector(x);}
