@@ -298,11 +298,11 @@ class Component extends DCLogic {
     const g = this._gEl;
     if (!g) return;
     if (!this._gNum) {
-      g.textContent = '';
+      this._gBody.textContent = '';
       const dots = document.createElement('span');
       dots.style.cssText = 'display:inline-flex;gap:3px';
       ['#ffffff', '#ec008c', '#ffe600', '#1a1a1a'].forEach((c) => { const d = document.createElement('span'); d.style.cssText = 'width:11px;height:11px;border-radius:50%;-webkit-text-stroke:0;background:' + c; dots.appendChild(d); });
-      g.appendChild(dots);
+      this._gBody.appendChild(dots);
       this._gDots = dots;
       const box = document.createElement('span');
       box.style.cssText = 'display:inline-block;position:relative;overflow:hidden;height:1.25em;line-height:1.25em;vertical-align:bottom;text-align:right;font-variant-numeric:tabular-nums';
@@ -310,7 +310,7 @@ class Component extends DCLogic {
       cur.style.cssText = 'display:block';
       box.appendChild(cur);
       const rest = document.createElement('span');
-      g.appendChild(box); g.appendChild(rest);
+      this._gBody.appendChild(box); this._gBody.appendChild(rest);
       this._gNum = box; this._gCur = cur; this._gRest = rest;
     }
     const box = this._gNum, old = this._gCur;
@@ -372,18 +372,37 @@ class Component extends DCLogic {
       this._gp = []; this._gt = now; this._gscore = 0;
       try { this._gbest = parseInt(localStorage.getItem('cm-game-best') || '0', 10) || 0; } catch (_) { this._gbest = 0; }
     }
-    const GON = PF.game !== false;
+    if (this._gOff === undefined) { try { this._gOff = localStorage.getItem('cm-game-off') === '1'; } catch (_) { this._gOff = false; } }
+    if (window.CM_GAME_ON && window.CM_GAME_ON !== this._gOnSeen) { this._gOnSeen = window.CM_GAME_ON; this._gOff = false; }
+    const GON = PF.game !== false && !this._gOff;
     if (GON && !this._gEl) {
       const g = document.createElement('div');
       g.setAttribute('role', 'status');
-      g.style.cssText = 'position:fixed;left:50%;bottom:96px;z-index:150;display:flex;align-items:center;gap:12px;font:700 24px/1 \'Comic Sans MS\',\'Comic Sans\',\'Chalkboard SE\',\'Comic Neue\',cursive;color:#fff;paint-order:stroke fill;background:#00aeef;border:2px solid #fff;border-radius:999px;padding:14px 24px;box-shadow:0 10px 30px rgba(35,29,26,.12);pointer-events:none;white-space:nowrap;transform:translate(-50%,calc(100% + 120px));transition:transform .55s cubic-bezier(0.34,1.56,0.64,1)';
-      this.cmyk(g, 'Catch the flying specks with your cursor');
+      g.style.cssText = 'position:fixed;left:50%;bottom:96px;z-index:150;display:flex;align-items:center;gap:12px;font:700 24px/1 \'Comic Sans MS\',\'Comic Sans\',\'Chalkboard SE\',\'Comic Neue\',cursive;color:#fff;paint-order:stroke fill;background:#00aeef;border:2px solid #fff;border-radius:999px;padding:14px 24px;box-shadow:0 10px 30px rgba(35,29,26,.12);pointer-events:auto;white-space:nowrap;transform:translate(-50%,calc(100% + 120px));transition:transform .55s cubic-bezier(0.34,1.56,0.64,1)';
+      const body = document.createElement('span');
+      body.style.cssText = 'display:flex;align-items:center;gap:12px';
+      g.appendChild(body);
+      this._gBody = body;
+      this.cmyk(body, 'Catch the flying specks with your cursor');
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Close the game');
+      x.textContent = '\u00d7';
+      x.style.cssText = 'all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#00aeef;font:700 20px/1 system-ui,sans-serif;-webkit-text-stroke:0;margin-left:4px;flex:none';
+      x.addEventListener('focus', () => { x.style.outline = '2px solid #1a1a1a'; x.style.outlineOffset = '2px'; });
+      x.addEventListener('blur', () => { x.style.outline = ''; });
+      x.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        this._gOff = true;
+        try { localStorage.setItem('cm-game-off', '1'); } catch (_) {}
+      });
+      g.appendChild(x);
       document.body.appendChild(g);
       this._gEl = g;
       requestAnimationFrame(() => { g.style.transform = 'translate(-50%,0)'; });
       clearTimeout(this._gHide); this._gHide = setTimeout(() => { if (this._gEl && !this._gscore) this._gEl.style.transform = 'translate(-50%,calc(100% + 120px))'; }, 4000);
     }
-    if (!GON && this._gEl) { this._gEl.remove(); this._gEl = null; this._gNum = null; this._gp = []; }
+    if (!GON && this._gEl) { const old = this._gEl; old.style.transform = 'translate(-50%,calc(100% + 120px))'; setTimeout(() => old.remove(), 600); this._gEl = null; this._gNum = null; this._gBody = null; this._gp = []; }
     if (GON && now - this._gt > 1000 / (PF.gameRate || 1.6)) {
       this._gt = now;
       const side = (Math.random() * 4) | 0, m = 20;
@@ -680,6 +699,7 @@ function panel(){
     p.innerHTML=h;}
   render();
   function set(t){
+    if(t.dataset.k==='game'&&t.checked){try{localStorage.removeItem('cm-game-off');}catch(_){}window.CM_GAME_ON=Date.now();}
     if(t.dataset.k){S[t.dataset.k]=t.type==='checkbox'?t.checked:parseFloat(t.value);if(t.type==='range')t.previousElementSibling.textContent=t.value+(t.dataset.u||'');}
     else if(t.dataset.a){var a=t.dataset.a,i=+t.dataset.i;if(a.charAt(0)==='t'&&a.length<4)S.themes[+a.slice(1)][i]=t.value;else S[a][i]=t.value;}
     apply();save();}
