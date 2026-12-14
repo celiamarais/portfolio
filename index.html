@@ -332,8 +332,6 @@ class Component extends DCLogic {
     if (hit && hit.animate) hit.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-7px) scale(1.5)' }, { transform: 'translateY(0) scale(1)' }], { duration: 420, easing: 'cubic-bezier(0.34,1.56,0.64,1)' });
     nu.style.webkitTextStroke = '0.8px #1a1a1a';
     if (col) nu.style.color = /^#00aeef$/i.test(col) ? '#ffe600' : col;
-    clearTimeout(this._gHide);
-    this._gHide = setTimeout(() => { if (this._gEl) this._gEl.style.transform = 'translate(-50%,calc(100% + 120px))'; }, 3000);
   };
 
   particles = () => {
@@ -400,7 +398,6 @@ class Component extends DCLogic {
       document.body.appendChild(g);
       this._gEl = g;
       requestAnimationFrame(() => { g.style.transform = 'translate(-50%,0)'; });
-      clearTimeout(this._gHide); this._gHide = setTimeout(() => { if (this._gEl && !this._gscore) this._gEl.style.transform = 'translate(-50%,calc(100% + 120px))'; }, 4000);
     }
     if (!GON && this._gEl) { const old = this._gEl; old.style.transform = 'translate(-50%,calc(100% + 120px))'; setTimeout(() => old.remove(), 600); this._gEl = null; this._gNum = null; this._gBody = null; this._gp = []; }
     if (GON && now - this._gt > 1000 / (PF.gameRate || 1.6)) {
