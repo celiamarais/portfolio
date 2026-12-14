@@ -271,33 +271,90 @@ class Component extends DCLogic {
     this._pdirty = this._ps.length > 0;
   };
 
+  splitLetters = () => {
+    const targets = document.querySelectorAll('.cm-story, .cm-header .cm-support, .cm-group-label, .cm-tile-name, .cm-tile .cm-support > span');
+    if (!targets.length) return false;
+    if (!document.getElementById('cm-wind-css')) {
+      const st = document.createElement('style');
+      st.id = 'cm-wind-css';
+      st.textContent = '.cm-w{display:inline-block;white-space:nowrap}.cm-ch{display:inline-block;will-change:transform}.cm-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}';
+      document.head.appendChild(st);
+    }
+    const chars = [];
+    targets.forEach((el) => {
+      if (el.dataset.cmSplit) { el.querySelectorAll('.cm-ch').forEach((c) => chars.push({ el: c })); return; }
+      el.dataset.cmSplit = '1';
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('a') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+      const nodes = []; let n;
+      while ((n = walker.nextNode())) if (n.nodeValue.trim()) nodes.push(n);
+      nodes.forEach((t) => {
+        const frag = document.createDocumentFragment();
+        const sr = document.createElement('span'); sr.className = 'cm-sr'; sr.textContent = t.nodeValue; frag.appendChild(sr);
+        const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
+        t.nodeValue.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { vis.appendChild(document.createTextNode(part)); return; }
+          const w = document.createElement('span'); w.className = 'cm-w';
+          for (const ch of part) { const c = document.createElement('span'); c.className = 'cm-ch'; c.textContent = ch; w.appendChild(c); chars.push({ el: c }); }
+          vis.appendChild(w);
+        });
+        frag.appendChild(vis);
+        t.parentNode.replaceChild(frag, t);
+      });
+    });
+    this._ch = chars;
+    return true;
+  };
+
+  measureLetters = () => {
+    const sx = window.scrollX, sy = window.scrollY;
+    this._ch.forEach((c) => {
+      const r = c.el.getBoundingClientRect();
+      c.x = r.left + r.width / 2 + sx - (c.ox || 0);
+      c.y = r.top + r.height / 2 + sy - (c.oy || 0);
+    });
+    this._chT = performance.now();
+  };
+
   wind = () => {
     if (this._rm === undefined) this._rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (this._rm) return;
+    if (!this._ch) { if (!this.splitLetters()) return; this.measureLetters(); }
     const now = performance.now();
-    if (!this._wt || now - this._wtT > 2000) {
-      this._wt = Array.from(document.querySelectorAll('.cm-header p, .cm-group-label, .cm-tile'));
-      this._wtT = now;
-    }
+    if (now - this._chT > 2000) this.measureLetters();
     const active = now - this._mt < 1500;
-    const R = 340, MAX = 6;
-    this._wt.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      const nx = Math.max(r.left, Math.min(this._fx, r.right));
-      const ny = Math.max(r.top, Math.min(this._fy, r.bottom));
-      const dist = Math.hypot(nx - this._fx, ny - this._fy);
-      let tx = 0, ty = 0;
-      if (active && dist < R) {
-        const ccx = r.left + r.width / 2, ccy = r.top + r.height / 2;
-        const ux = ccx - this._fx, uy = ccy - this._fy;
-        const n = Math.hypot(ux, uy) || 1;
-        const f = (1 - dist / R) * MAX;
-        tx = ux / n * f; ty = uy / n * f;
+    const bx = this._fx + window.scrollX, by = this._fy + window.scrollY;
+    const mvx = this._mx - (this._wmx == null ? this._mx : this._wmx);
+    const mvy = this._my - (this._wmy == null ? this._my : this._wmy);
+    this._wmx = this._mx; this._wmy = this._my;
+    const gust = Math.min(1, Math.hypot(mvx, mvy) / 14);
+    const R = 150;
+    this._ch.forEach((c) => {
+      if (c.r == null) { c.r = Math.random(); c.ox = 0; c.oy = 0; c.vx = 0; c.vy = 0; c.a = 0; c.va = 0; }
+      if (active && gust > 0.02) {
+        const dx = c.x - bx, dy = c.y - by;
+        if (dx > -R && dx < R && dy > -R && dy < R) {
+          const d = Math.hypot(dx, dy);
+          if (d < R) {
+            const k = (1 - d / R) * gust * (c.r > 0.3 ? 0.6 + c.r : 0.15), nn = d || 1;
+            c.vx += (dx / nn * 0.9 + mvx * 0.04) * k;
+            c.vy += (dy / nn * 0.9 + mvy * 0.04 - 0.35) * k;
+            c.va += (c.r - 0.5) * 3 * k;
+          }
+        }
       }
-      el._wx = (el._wx || 0) + (tx - (el._wx || 0)) * 0.06;
-      el._wy = (el._wy || 0) + (ty - (el._wy || 0)) * 0.06;
-      if (Math.abs(el._wx) < 0.01 && Math.abs(el._wy) < 0.01 && !tx && !ty) { if (el.style.translate) el.style.translate = ''; return; }
-      el.style.translate = el._wx.toFixed(2) + 'px ' + el._wy.toFixed(2) + 'px';
+      if (!c.vx && !c.vy && !c.ox && !c.oy && !c.a && !c.va) return;
+      c.vx += -c.ox * 0.005 + Math.sin(now / 700 + c.r * 9) * 0.008 * Math.min(1, Math.abs(c.ox) / 4);
+      c.vy += -c.oy * 0.005;
+      c.va += -c.a * 0.008;
+      c.vx *= 0.955; c.vy *= 0.955; c.va *= 0.95;
+      c.ox += c.vx; c.oy += c.vy; c.a += c.va;
+      const lim = 70;
+      if (c.ox > lim) c.ox = lim; if (c.ox < -lim) c.ox = -lim; if (c.oy > lim) c.oy = lim; if (c.oy < -lim) c.oy = -lim;
+      if (Math.abs(c.ox) < 0.03 && Math.abs(c.oy) < 0.03 && Math.abs(c.vx) < 0.01 && Math.abs(c.vy) < 0.01 && Math.abs(c.a) < 0.05) {
+        c.ox = c.oy = c.vx = c.vy = c.a = c.va = 0; c.el.style.transform = ''; return;
+      }
+      c.el.style.transform = 'translate(' + c.ox.toFixed(2) + 'px,' + c.oy.toFixed(2) + 'px) rotate(' + c.a.toFixed(1) + 'deg)';
     });
   };
 
