@@ -272,12 +272,19 @@ class Component extends DCLogic {
         e.el.style.width = size + 'px'; e.el.style.height = size + 'px';
         e.el.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px';
         e.el.style.background = 'transparent';
-        e.el.style.boxShadow = (-d) + 'px ' + (-d) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + d + 'px ' + d + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.16), inset 2px 2px 4px rgba(255,255,255,0.7), inset -2px -2px 6px rgba(110,90,70,0.07)';
+        e.el.style.borderRadius = '0 50% 50% 50%';
       }
       const k = i === 0 ? 0.3 : 0.28;
       e.x += (px - e.x) * k; e.y += (py - e.y) * k;
+      const dx = px - e.x, dy = py - e.y;
+      if (Math.hypot(dx, dy) > 0.5) e.ang = Math.atan2(dy, dx);
+      const rot = (e.ang == null ? Math.PI * 1.25 : e.ang) - Math.PI * 1.25;
       px = e.x; py = e.y;
-      e.el.style.transform = 'translate3d(' + e.x.toFixed(1) + 'px,' + e.y.toFixed(1) + 'px,0)';
+      const cr = Math.cos(-rot), sr = Math.sin(-rot);
+      const lx = (-d) * cr - (-d) * sr, ly = (-d) * sr + (-d) * cr;
+      const ix = 2 * cr - 2 * sr, iy = 2 * sr + 2 * cr;
+      e.el.style.boxShadow = lx.toFixed(1) + 'px ' + ly.toFixed(1) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + (-lx).toFixed(1) + 'px ' + (-ly).toFixed(1) + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.16), inset ' + ix.toFixed(1) + 'px ' + iy.toFixed(1) + 'px 4px rgba(255,255,255,0.7), inset ' + (-ix).toFixed(1) + 'px ' + (-iy).toFixed(1) + 'px 6px rgba(110,90,70,0.07)';
+      e.el.style.transform = 'translate3d(' + e.x.toFixed(1) + 'px,' + e.y.toFixed(1) + 'px,0) rotate(' + (rot * 180 / Math.PI).toFixed(1) + 'deg)';
       const o = show ? String((1 - t * 0.75).toFixed(2)) : '0';
       if (e.el.style.opacity !== o) e.el.style.opacity = o;
     });
