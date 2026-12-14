@@ -340,7 +340,12 @@ class Component extends DCLogic {
       const lx = (-d) * cr - (-d) * sr, ly = (-d) * sr + (-d) * cr;
       const ix = 2 * cr - 2 * sr, iy = 2 * sr + 2 * cr;
       e.el.style.boxShadow = lx.toFixed(1) + 'px ' + ly.toFixed(1) + 'px ' + (d * 2) + 'px rgba(255,255,255,0.95), ' + (-lx).toFixed(1) + 'px ' + (-ly).toFixed(1) + 'px ' + (d * 2.2).toFixed(0) + 'px rgba(110,90,70,0.16), inset ' + ix.toFixed(1) + 'px ' + iy.toFixed(1) + 'px 4px rgba(255,255,255,0.7), inset ' + (-ix).toFixed(1) + 'px ' + (-iy).toFixed(1) + 'px 6px rgba(110,90,70,0.07)';
-      e.el.style.transform = 'translate3d(' + e.x.toFixed(1) + 'px,' + e.y.toFixed(1) + 'px,0) rotate(' + (rot * 180 / Math.PI).toFixed(1) + 'deg)';
+      if (e.ph == null) { e.ph = Math.random() * 6.283; e.sp = 0.6 + Math.random() * 0.8; }
+      const tt = performance.now() / 1000 * e.sp + e.ph, wv = (k) => Math.sin(tt + k * 1.7);
+      const rr = [12 + 8 * wv(0), 48 + 12 * wv(1), 52 + 12 * wv(2), 46 + 12 * wv(3), 14 + 8 * wv(4), 50 + 12 * wv(5), 54 + 10 * wv(6), 44 + 12 * wv(7)].map((v) => v.toFixed(0) + '%');
+      e.el.style.borderRadius = rr.slice(0, 4).join(' ') + ' / ' + rr.slice(4).join(' ');
+      const wob = size * 0.05 * Math.sin(tt * 1.3), sq = 1 + 0.06 * Math.sin(tt * 0.9 + 1);
+      e.el.style.transform = 'translate3d(' + (e.x - Math.sin(rot) * wob).toFixed(1) + 'px,' + (e.y + Math.cos(rot) * wob).toFixed(1) + 'px,0) rotate(' + (rot * 180 / Math.PI + 8 * Math.sin(tt * 0.7)).toFixed(1) + 'deg) scale(' + sq.toFixed(3) + ',' + (2 - sq).toFixed(3) + ')';
       const o = show ? String((1 - t * 0.75).toFixed(2)) : '0';
       if (e.el.style.opacity !== o) e.el.style.opacity = o;
     });
