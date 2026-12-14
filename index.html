@@ -333,18 +333,21 @@ class Component extends DCLogic {
       else if (side === 2) { sx = Math.random() * w; sy = h + m; } else { sx = -m; sy = Math.random() * h; }
       const tx = w * (0.2 + Math.random() * 0.6), ty = h * (0.2 + Math.random() * 0.6);
       const dl = Math.hypot(tx - sx, ty - sy) || 1, sp = 2 + Math.random() * 2.5 * (PF.gameSpeed || 1);
-      this._gp.push({ x: sx, y: sy, vx: (tx - sx) / dl * sp, vy: (ty - sy) / dl * sp, r: 3 + Math.random() * 2.5,
-        c: ['#8a735c', '#9a6f57', '#7f7e66', '#86766a'][(Math.random() * 4) | 0], spin: Math.random() * 6.283 });
+      this._gp.push({ x: sx, y: sy, vx: (tx - sx) / dl * sp, vy: (ty - sy) / dl * sp, r: (3 + Math.random() * 2.5) * (PF.gameSize || 1),
+        c: (PF.gameColors || ['#8a735c', '#9a6f57', '#7f7e66', '#86766a'])[(Math.random() * (PF.gameColors || [0, 0, 0, 0]).length) | 0], spin: Math.random() * 6.283 });
     }
     const HR = (PF.blobSize || 360) * 0.3;
     this._gp = this._gp.filter((g) => {
       g.x += g.vx; g.y += g.vy; g.spin += 0.1;
       if (g.x < -60 || g.x > w + 60 || g.y < -60 || g.y > h + 60) return false;
       if (PF.cursor !== false && now - this._mt < 1500 && Math.hypot(g.x - this._fx, g.y - this._fy) < HR) {
-        for (let i = 0; i < 22; i++) {
-          const a = Math.random() * 6.283, v = 1 + Math.random() * 3.5;
-          this._ps.push({ x: g.x, y: g.y, vx: Math.cos(a) * v + g.vx * 0.3, vy: Math.sin(a) * v + g.vy * 0.3,
-            life: 0, max: 35 + Math.random() * 40, s: 0.8 + Math.random() * 1.8, c: g.c, al: 0.8 });
+        const hue0 = Math.random() * 360;
+        for (let i = 0; i < 46; i++) {
+          const a = (i / 46) * 6.283 + Math.random() * 0.12, v = 2 + Math.random() * 3.2;
+          const hue = (hue0 + Math.random() * 360) % 360;
+          this._ps.push({ x: g.x, y: g.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+            life: 0, max: 45 + Math.random() * 45, s: 1 + Math.random() * 1.6,
+            c: 'hsl(' + hue.toFixed(0) + ',90%,' + (55 + Math.random() * 15).toFixed(0) + '%)', al: 0.95, g: 0.045 });
         }
         this._gscore += 1;
         if (this._gscore > this._gbest) { this._gbest = this._gscore; try { localStorage.setItem('cm-game-best', String(this._gbest)); } catch (_) {} }
@@ -361,7 +364,7 @@ class Component extends DCLogic {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     this._ps = this._ps.filter((q) => {
-      q.life += 1; q.x += q.vx; q.y += q.vy; q.vx *= 0.985; q.vy = q.vy * 0.985 - 0.01;
+      q.life += 1; q.x += q.vx; q.y += q.vy; q.vx *= 0.985; q.vy = q.vy * 0.985 + (q.g != null ? q.g : -0.01);
       const t = q.life / q.max;
       if (t >= 1) return false;
       ctx.globalAlpha = Math.sin(Math.PI * t) * (q.al != null ? q.al : (PF.particleAlpha == null ? 0.45 : PF.particleAlpha));
@@ -370,9 +373,6 @@ class Component extends DCLogic {
       return true;
     });
     this._gp.forEach((g) => {
-      ctx.globalAlpha = 0.18;
-      ctx.strokeStyle = g.c; ctx.lineWidth = g.r * 0.9; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(g.x - g.vx * 6, g.y - g.vy * 6); ctx.lineTo(g.x, g.y); ctx.stroke();
       ctx.globalAlpha = 0.8;
       ctx.fillStyle = g.c;
       ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 6.283); ctx.fill();
@@ -525,7 +525,7 @@ class Component extends DCLogic {
 <script data-cm-fx>(function(){
 var DEF={cycle:true,speed:120,strength:0.5,blur:28,veil:1,angle:210,cx:47,cy:34,ambient:true,
  cursor:true,emboss:true,embossDepth:10,embossSize:220,embossTrail:6,blobSize:360,blobOpacity:0.3,follow:0.12,blobStretch:1,blobAngle:0,
- particles:true,particleCount:140,game:true,gameRate:1.6,gameSpeed:1,particleAlpha:0.45,
+ particles:true,particleCount:140,game:true,gameRate:1.6,gameSpeed:1,gameSize:1,gameColors:['#8a735c','#9a6f57','#7f7e66','#86766a'],particleAlpha:0.45,
  letters:true,windStrength:1,windRadius:150,windReturn:0.005,windSpin:3,windMax:70,
  themes:[['#f3ece2','#e6d8c3','#d6c2a5'],['#f2e6de','#e2c9b8','#cfa991'],['#ecebe3','#d9d8c8','#bfbea6'],['#eee8e3','#ddd2c8','#c4b5a7']],
  blobs:['#e6d8c3','#d6c2a5','#e2c9b8','#cfa991','#d9d8c8','#bfbea6','#ddd2c8','#c4b5a7'],
@@ -579,7 +579,7 @@ function panel(){
       rng('follow','Follow speed',0.02,0.5,0.01,'')+rng('blobStretch','Stretch',0.3,3,0.1,'×')+rng('blobAngle','Angle',0,180,5,'°')+
       '<h4>Emboss trail</h4>'+tog('emboss','Show')+rng('embossDepth','Depth',1,30,1,'px')+rng('embossSize','Size',60,500,10,'px')+rng('embossTrail','Trail length',1,14,1,'')+
       '<h4>Particles</h4>'+tog('particles','Show')+rng('particleCount','Amount',10,400,10,'')+rng('particleAlpha','Opacity',0,1,0.05,'')+
-      '<h4>Game</h4>'+tog('game','Flying specks game')+rng('gameRate','Specks per second',0.3,6,0.1,'')+rng('gameSpeed','Speed',0.3,3,0.1,'×')+
+      '<h4>Game</h4>'+tog('game','Flying specks game')+rng('gameRate','Specks per second',0.3,6,0.1,'')+rng('gameSpeed','Speed',0.3,3,0.1,'×')+rng('gameSize','Speck size',0.4,4,0.1,'×')+sw(S.gameColors,'gameColors','Speck color')+
       '<h4>Letters</h4>'+tog('letters','Blow letters')+rng('windStrength','Strength',0,3,0.1,'×')+rng('windRadius','Reach',40,400,10,'px')+
       rng('windReturn','Return speed',0.001,0.03,0.001,'')+rng('windSpin','Spin',0,12,0.5,'')+rng('windMax','Max distance',5,200,5,'px')+
       '<h4>Gradient colors</h4>';
