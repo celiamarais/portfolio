@@ -304,8 +304,11 @@ class Component extends DCLogic {
     const off = !!this._gOff;
     b.style.display = off ? 'none' : 'flex';
     if (this._gR) this._gR.style.display = off ? 'none' : 'inline-flex';
-    x.textContent = off ? '▶ Play' : '❚❚ Pause';
-    x.setAttribute('aria-label', off ? 'Play the game' : 'Pause the game');
+    x.textContent = off ? '▶ Play' : '\u00d7';
+    x.setAttribute('aria-label', off ? 'Play the game' : 'Close the game');
+    x.style.width = off ? '' : '30px';
+    x.style.padding = off ? '0 14px' : '0';
+    x.style.fontSize = off ? '14px' : '18px';
     g.style.padding = off ? '8px' : '12px 14px 12px 22px';
     this.paintToast();
   };
@@ -427,7 +430,7 @@ class Component extends DCLogic {
     if (GON && !this._gEl) {
       const g = document.createElement('div');
       g.setAttribute('role', 'status');
-      g.style.cssText = 'position:fixed;left:50%;bottom:96px;z-index:150;transition:transform .55s cubic-bezier(0.34,1.56,0.64,1),background-color .3s ease;display:flex;align-items:center;gap:12px;font:700 24px/1 \'Helvetica Rounded\',\'Helvetica Neue Rounded\',ui-rounded,\'SF Pro Rounded\',\'Arial Rounded MT Bold\',\'Nunito\',Helvetica,sans-serif;color:#fff;paint-order:stroke fill;background:#4aa8ff;border:2px solid #fff;border-radius:999px;padding:14px 24px;box-shadow:0 10px 30px rgba(35,29,26,.12);pointer-events:auto;white-space:nowrap;transform:translate(-50%,calc(100% + 120px))';
+      g.style.cssText = 'position:fixed;left:50%;bottom:96px;z-index:150;transition:transform .55s cubic-bezier(0.34,1.56,0.64,1),background-color .3s ease;display:flex;align-items:center;gap:12px;font:700 24px/1 \'Helvetica Rounded\',\'Helvetica Neue Rounded\',ui-rounded,\'SF Pro Rounded\',\'Arial Rounded MT Bold\',\'Nunito\',Helvetica,sans-serif;color:#fff;paint-order:stroke fill;background:#4aa8ff;border:none;border-radius:999px;padding:14px 24px;box-shadow:0 10px 30px rgba(35,29,26,.12);pointer-events:auto;white-space:nowrap;transform:translate(-50%,calc(100% + 120px))';
       const body = document.createElement('span');
       body.style.cssText = 'display:flex;align-items:center;gap:12px';
       g.appendChild(body);
