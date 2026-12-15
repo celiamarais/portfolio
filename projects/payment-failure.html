@@ -66,5 +66,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 var done=function(){toast();};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(EM).then(done,function(){fallback();done();});}else{fallback();done();}
 function fallback(){var ta=document.createElement('textarea');ta.value=EM;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}},true);})();
 </script>
+<script data-goatcounter="https://celiamarais.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
